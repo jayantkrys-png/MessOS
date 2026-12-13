@@ -1582,11 +1582,10 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const resetDemo = useCallback(() => {
-    if (process.env.NODE_ENV === "production") return;
     const today = getTodayName();
     const mealType = getCurrentMealType();
     setStoreState(() => createDefaultState(today, mealType));
-    showToast("Demo data reset to defaults.");
+    showToast("Demo scenarios reset to defaults.");
   }, [showToast]);
 
   return (

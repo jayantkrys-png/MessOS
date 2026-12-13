@@ -46,6 +46,7 @@ export function LandingPage() {
   const [authTab, setAuthTab] = useState<AuthModalTab>("login");
   const [createHostelOpen, setCreateHostelOpen] = useState(false);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
 
   // Create Hostel form state
   const [newHostelName, setNewHostelName] = useState("");
@@ -245,15 +246,16 @@ export function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-2">
-            {IS_NON_PROD && (
-              <button
-                type="button"
-                onClick={() => setDemoModalOpen(true)}
-                className="rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-ink-secondary/40 hover:text-ink-primary cursor-pointer"
-              >
-                Demo
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => {
+                setDemoError(null);
+                setDemoModalOpen(true);
+              }}
+              className="rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-ink-secondary/40 hover:text-ink-primary cursor-pointer"
+            >
+              Demo Cases
+            </button>
             <button
               type="button"
               onClick={() => openAuthModal("login")}
@@ -423,6 +425,16 @@ export function LandingPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setDemoError(null);
+                  setDemoModalOpen(true);
+                }}
+                className="rounded-full border border-hairline bg-surface px-4 py-1.5 text-xs font-medium text-ink-primary transition hover:border-forest cursor-pointer"
+              >
+                Explore Demo Cases
+              </button>
               <button
                 type="button"
                 onClick={() => openAuthModal("guest")}
@@ -900,125 +912,219 @@ export function LandingPage() {
         </div>
       )}
 
-      {/* DEMO QUICK-LOGIN & INVITE CODES MODAL */}
-      {IS_NON_PROD && demoModalOpen && (
+      {/* PUBLIC DEMO CASES & SAMPLE INVITE CODES MODAL */}
+      {demoModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-label="Demo Quick-Login"
+          aria-label="Demo Cases"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
           onClick={(e) => {
             if (e.target === e.currentTarget) setDemoModalOpen(false);
           }}
         >
-          <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-hairline bg-surface p-6">
-            <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
-              <div className="flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-forest" />
-                <h2 className="text-sm font-semibold text-ink-primary">
-                  Demo Quick-Login &amp; Invite Codes
-                </h2>
+          <div className="max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-hairline bg-surface p-6">
+            <div className="mb-4 flex items-center justify-between gap-3 border-b border-hairline pb-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <KeyRound className="h-4 w-4 text-forest" />
+                  <h2 className="text-sm font-semibold text-ink-primary">
+                    Interactive Demo Cases
+                  </h2>
+                </div>
+                <p className="mt-0.5 text-xs text-ink-secondary">
+                  Launch a pre-seeded role scenario in your browser sandbox, or
+                  test invite-code sign-up.
+                </p>
               </div>
               <button
                 type="button"
                 onClick={() => setDemoModalOpen(false)}
-                aria-label="Close demo dialog"
+                aria-label="Close demo cases dialog"
                 className="rounded-lg border border-hairline p-1.5 text-ink-secondary transition hover:text-ink-primary cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="space-y-2">
+            {demoError && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-2 text-xs text-[#DC2626] dark:text-[#EF4444]">
+                <span>{demoError}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetDemo();
+                    setDemoError(null);
+                  }}
+                  className="rounded-lg border border-current px-2.5 py-1 text-[11px] font-medium cursor-pointer"
+                >
+                  Reset Sandbox
+                </button>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
                 <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                  Seeded Accounts
+                  Guided Role &amp; Multi-Hostel Scenarios
                 </h3>
-                {state.users.map((u) => {
-                  const hostelName = u.hostelId
-                    ? state.hostels.find((h) => h.id === u.hostelId)?.name ??
-                      u.hostelId
-                    : "All Hostels";
-                  return (
-                    <div
-                      key={u.id}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface-subtle px-3 py-2 text-xs"
-                    >
-                      <div className="min-w-0">
-                        <div className="truncate font-semibold text-ink-primary">
-                          {u.fullName}{" "}
-                          <span className="font-normal text-ink-secondary">
-                            · {getRoleLabel(u.role)}
-                          </span>
-                        </div>
-                        <div className="truncate font-mono text-[11px] text-ink-secondary">
-                          {u.email} / {u.password}
-                        </div>
-                        <div className="text-[10px] text-ink-secondary">
-                          {hostelName}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          const res = await loginWithPassword(
-                            u.email,
-                            u.password,
-                          );
-                          if (!res.ok) {
-                            setDemoModalOpen(false);
-                            setLoginEmail(u.email);
-                            openAuthModal("login");
-                            setLoginError(res.error);
-                          }
-                        }}
-                        className="shrink-0 rounded-lg border border-hairline bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-primary transition hover:border-forest cursor-pointer"
-                      >
-                        Sign In
-                      </button>
-                    </div>
-                  );
-                })}
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetDemo();
+                    setDemoError(null);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface-subtle px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition hover:text-ink-primary cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset Demo Data
+                </button>
               </div>
 
-              <div className="space-y-2">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                  Seeded Invite Codes
-                </h3>
-                {state.inviteCodes.map((ic) => {
-                  const hostelName =
-                    state.hostels.find((h) => h.id === ic.hostelId)?.name ??
-                    ic.hostelId;
-                  const usable = ic.active && ic.usedCount < ic.maxUses;
-                  return (
-                    <div
-                      key={ic.code}
-                      className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface-subtle px-3 py-2 text-xs"
-                    >
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <code className="font-mono font-semibold text-ink-primary">
-                            {ic.code}
-                          </code>
-                          <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 text-[10px] text-ink-secondary">
-                            {getRoleLabel(ic.targetRole)}
-                          </span>
-                        </div>
-                        <div className="mt-0.5 font-mono text-[10px] tabular-nums text-ink-secondary">
-                          {hostelName} · {ic.usedCount}/{ic.maxUses} used ·{" "}
-                          {usable ? "Active" : "Inactive"}
-                        </div>
+              <div className="grid grid-cols-1 gap-2.5">
+                {[
+                  {
+                    id: "case-student-north",
+                    title: "Student View · Live Feedback & Opt-Out",
+                    badge: "Student · Hostel A — North Hall",
+                    description:
+                      "Opt-out meal toggle, estimated macro ranges, active Surplus Food banner, and Today vs. Lifetime meal score.",
+                    actionType: "login" as const,
+                    email: "aarav.north@messos.app",
+                    password: "student123",
+                  },
+                  {
+                    id: "case-admin-north",
+                    title: "Mess Admin · Execution Alert & 12h Cutoffs",
+                    badge: "Mess Admin · Hostel A — North Hall",
+                    description:
+                      "Inspect an active batch Execution Alert, adjust custom 12-hour cutoffs, manage inventory-gated demand, and apply cost-neutral swaps.",
+                    actionType: "login" as const,
+                    email: "admin1.north@messos.app",
+                    password: "admin123",
+                  },
+                  {
+                    id: "case-super-north",
+                    title: "Hostel Super Admin · Roster & Invite Audit",
+                    badge: "Hostel Super Admin · Hostel A — North Hall",
+                    description:
+                      "Full hostel operations plus Team & Invite Codes to audit Authorized Mess Admins, suspend access, and rotate codes.",
+                    actionType: "login" as const,
+                    email: "super.north@messos.app",
+                    password: "super123",
+                  },
+                  {
+                    id: "case-student-south",
+                    title: "Multi-Hostel Isolation · South Hall Student",
+                    badge: "Student · Hostel B — South Hall",
+                    description:
+                      "Separate 90-student hostel workspace with its own menu, filter-coffee notice, and isolated headcount data.",
+                    actionType: "login" as const,
+                    email: "kabir.south@messos.app",
+                    password: "student123",
+                  },
+                  {
+                    id: "case-guest-north",
+                    title: "View-Only Guest Explorer",
+                    badge: "Guest Mode · Hostel A — North Hall",
+                    description:
+                      "Browse schedules, macros, and notices strictly read-only with opt-out, ratings, suggestions, and upvotes locked.",
+                    actionType: "guest" as const,
+                    hostelId: "hostel-a",
+                  },
+                ].map((demoCase) => (
+                  <div
+                    key={demoCase.id}
+                    className="flex flex-col justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle p-3.5 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-ink-primary">
+                          {demoCase.title}
+                        </span>
+                        <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 font-mono text-[10px] text-ink-secondary">
+                          {demoCase.badge}
+                        </span>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => handleQuickUseCode(ic.code)}
-                        className="shrink-0 rounded-lg bg-forest px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-forest-hover cursor-pointer"
-                      >
-                        Use Code
-                      </button>
+                      <p className="text-xs text-ink-secondary">
+                        {demoCase.description}
+                      </p>
+                      {demoCase.actionType === "login" && (
+                        <div className="font-mono text-[11px] text-ink-secondary">
+                          {demoCase.email} · {demoCase.password}
+                        </div>
+                      )}
                     </div>
-                  );
-                })}
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setDemoError(null);
+                        if (demoCase.actionType === "guest") {
+                          setDemoModalOpen(false);
+                          enterGuestMode(demoCase.hostelId);
+                          return;
+                        }
+                        const res = await loginWithPassword(
+                          demoCase.email,
+                          demoCase.password,
+                        );
+                        if (!res.ok) {
+                          setDemoError(
+                            `${res.error} Click Reset Sandbox to restore this demo account.`,
+                          );
+                        } else {
+                          setDemoModalOpen(false);
+                        }
+                      }}
+                      className="inline-flex shrink-0 items-center justify-center gap-1 rounded-full bg-forest px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-forest-hover cursor-pointer"
+                    >
+                      Launch Case
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-6 space-y-2 border-t border-hairline pt-4">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                Sample Invite Codes (Test Sign-Up Flow)
+              </h3>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {state.inviteCodes
+                  .filter((ic) => ic.active && ic.usedCount < ic.maxUses)
+                  .map((ic) => {
+                    const hostelName =
+                      state.hostels.find((h) => h.id === ic.hostelId)?.name ??
+                      ic.hostelId;
+                    return (
+                      <div
+                        key={ic.code}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface-subtle px-3 py-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <code className="font-mono font-semibold text-ink-primary">
+                              {ic.code}
+                            </code>
+                            <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 text-[10px] text-ink-secondary">
+                              {getRoleLabel(ic.targetRole)}
+                            </span>
+                          </div>
+                          <div className="mt-0.5 truncate font-mono text-[10px] tabular-nums text-ink-secondary">
+                            {hostelName} · {ic.usedCount}/{ic.maxUses} used
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleQuickUseCode(ic.code)}
+                          className="shrink-0 rounded-lg border border-hairline bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-primary transition hover:border-forest cursor-pointer"
+                        >
+                          Use Code
+                        </button>
+                      </div>
+                    );
+                  })}
               </div>
             </div>
           </div>
