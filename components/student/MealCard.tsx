@@ -35,7 +35,9 @@ export function MealCard({
   isCurrent: boolean;
 }) {
   const {
-    state,
+    hostelData,
+    currentUser,
+    isReadOnlyGuest,
     hydrated,
     todayName,
     nowMs,
@@ -45,42 +47,56 @@ export function MealCard({
     submitLiveReview,
   } = useMessStore();
 
+  const mealLiveReviews = hostelData.liveReviews.filter(
+    (r) => r.mealId === meal.id,
+  );
+  const existingUserReview = currentUser
+    ? mealLiveReviews.find((r) => r.userId === currentUser.id)
+    : undefined;
+
   // Non-current meal quick feedback state
   const [comment, setComment] = useState("");
 
   // Current meal unified Live Meal Pulse form state
-  const [pulseRating, setPulseRating] = useState<number>(0);
-  const [pulseVerdict, setPulseVerdict] =
-    useState<PulseVerdict>("worth-going");
-  const [pulseTags, setPulseTags] = useState<string[]>([]);
-  const [pulseComment, setPulseComment] = useState("");
+  const [pulseRating, setPulseRating] = useState<number>(
+    existingUserReview?.rating ?? 0,
+  );
+  const [pulseVerdict, setPulseVerdict] = useState<PulseVerdict>(
+    existingUserReview?.verdict ?? "worth-going",
+  );
+  const [pulseTags, setPulseTags] = useState<string[]>(
+    existingUserReview?.tags ?? [],
+  );
+  const [pulseComment, setPulseComment] = useState(
+    existingUserReview?.comment ?? "",
+  );
 
-  const skips = state.skips[meal.id] || [];
-  const isSkipping = skips.includes(state.currentStudent);
+  const skips = hostelData.skips[meal.id] || [];
+  const isSkipping = Boolean(
+    currentUser && skips.includes(currentUser.fullName),
+  );
 
   const rsvpStatus = getMealRsvpStatus(
     meal.day,
     meal.mealType,
     todayName,
-    state.mealScheduleConfig,
+    hostelData.mealScheduleConfig,
     hydrated ? nowMs : null,
   );
 
   const lifetimeStats = getMealLifetimeStats(
     meal,
-    state.feedback,
-    state.liveReviews,
+    hostelData.feedback,
+    hostelData.liveReviews,
   );
-  const todayStats = getTodayPulseStats(meal.id, state.liveReviews);
-  const mealLiveReviews = state.liveReviews.filter(
-    (r) => r.mealId === meal.id,
-  );
+  const todayStats = getTodayPulseStats(meal.id, hostelData.liveReviews);
   const pulseAlert = getKitchenPulseAlert(lifetimeStats.avg, todayStats.avg);
 
-  const draftStar = state.draftRatings[meal.id] || 0;
+  const draftStar = hostelData.draftRatings[meal.id] || 0;
 
   const handleQuickFeedbackSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isReadOnlyGuest) return;
     const ok = submitFeedback(meal.id, comment);
     if (ok) {
       setComment("");
@@ -95,19 +111,16 @@ export function MealCard({
 
   const handleLiveReviewSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const ok = submitLiveReview(meal.id, {
+    if (isReadOnlyGuest) return;
+    submitLiveReview(meal.id, {
       rating: pulseRating,
       verdict: pulseVerdict,
       tags: pulseTags,
       comment: pulseComment,
     });
-    if (ok) {
-      setPulseRating(0);
-      setPulseVerdict("worth-going");
-      setPulseTags([]);
-      setPulseComment("");
-    }
   };
+
+  const rsvpButtonDisabled = isReadOnlyGuest || rsvpStatus.isLocked;
 
   const lifetimeBadgeTone =
     lifetimeStats.avg === null
@@ -316,32 +329,43 @@ export function MealCard({
                   Status:{" "}
                   <strong
                     className={
-                      isSkipping ? "text-rose-700" : "text-emerald-700"
+                      isReadOnlyGuest
+                        ? "text-slate-600"
+                        : isSkipping
+                          ? "text-rose-700"
+                          : "text-emerald-700"
                     }
                   >
-                    {rsvpStatus.isLocked
-                      ? isSkipping
-                        ? "Locked: Skipping"
-                        : "Locked: Eating"
-                      : isSkipping
-                        ? "Skipping"
-                        : "Eating (Default)"}
+                    {isReadOnlyGuest
+                      ? "Guest (View-Only)"
+                      : rsvpStatus.isLocked
+                        ? isSkipping
+                          ? "Locked: Skipping"
+                          : "Locked: Eating"
+                        : isSkipping
+                          ? "Skipping"
+                          : "Eating (Default)"}
                   </strong>
                 </div>
               </div>
               <button
                 type="button"
-                disabled={rsvpStatus.isLocked}
+                disabled={rsvpButtonDisabled}
                 onClick={() => toggleRsvp(meal.id)}
                 className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition sm:w-auto ${
-                  rsvpStatus.isLocked
+                  rsvpButtonDisabled
                     ? "border-slate-200 bg-slate-100 text-slate-500 opacity-80 cursor-not-allowed"
                     : isSkipping
                       ? "border-rose-200 bg-rose-50 text-rose-800 hover:bg-rose-100 cursor-pointer"
                       : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 cursor-pointer"
                 }`}
               >
-                {rsvpStatus.isLocked ? (
+                {isReadOnlyGuest ? (
+                  <>
+                    <Lock className="h-3.5 w-3.5" />
+                    Sign in to RSVP
+                  </>
+                ) : rsvpStatus.isLocked ? (
                   <>
                     <Lock className="h-3.5 w-3.5" />
                     {isSkipping ? "Locked: Skipping" : "Locked: Eating"}
@@ -363,53 +387,62 @@ export function MealCard({
             {/* Non-current cards keep simple lifetime dish feedback; current meal uses unified Live Pulse */}
             {!isCurrent && (
               <div className="space-y-2 border-t border-slate-200 pt-3">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1">
-                    {[1, 2, 3, 4, 5].map((star) => {
-                      const filled = star <= draftStar;
-                      return (
-                        <button
-                          key={star}
-                          type="button"
-                          onClick={() => pickStar(meal.id, star)}
-                          aria-label={`Rate ${star} stars`}
-                          className={`flex h-7 w-7 items-center justify-center rounded-md border transition cursor-pointer ${
-                            filled
-                              ? "border-amber-300 bg-amber-50 text-amber-500"
-                              : "border-slate-200 bg-white text-slate-300 hover:border-slate-300 hover:text-amber-400"
-                          }`}
-                        >
-                          <Star
-                            className="h-3.5 w-3.5"
-                            fill={filled ? "currentColor" : "none"}
-                          />
-                        </button>
-                      );
-                    })}
+                {isReadOnlyGuest ? (
+                  <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+                    <Lock className="h-3 w-3" />
+                    Sign in with your hostel invite code to rate dishes.
                   </div>
-                  <span className="text-[11px] font-medium text-slate-500">
-                    Rate dish overall
-                  </span>
-                </div>
+                ) : (
+                  <>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => {
+                          const filled = star <= draftStar;
+                          return (
+                            <button
+                              key={star}
+                              type="button"
+                              onClick={() => pickStar(meal.id, star)}
+                              aria-label={`Rate ${star} stars`}
+                              className={`flex h-7 w-7 items-center justify-center rounded-md border transition cursor-pointer ${
+                                filled
+                                  ? "border-amber-300 bg-amber-50 text-amber-500"
+                                  : "border-slate-200 bg-white text-slate-300 hover:border-slate-300 hover:text-amber-400"
+                              }`}
+                            >
+                              <Star
+                                className="h-3.5 w-3.5"
+                                fill={filled ? "currentColor" : "none"}
+                              />
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <span className="text-[11px] font-medium text-slate-500">
+                        Rate dish overall
+                      </span>
+                    </div>
 
-                <form
-                  onSubmit={handleQuickFeedbackSubmit}
-                  className="flex gap-2"
-                >
-                  <input
-                    type="text"
-                    value={comment}
-                    onChange={(e) => setComment(e.target.value)}
-                    placeholder="Optional dish feedback..."
-                    className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
-                  />
-                  <button
-                    type="submit"
-                    className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
-                  >
-                    Rate
-                  </button>
-                </form>
+                    <form
+                      onSubmit={handleQuickFeedbackSubmit}
+                      className="flex gap-2"
+                    >
+                      <input
+                        type="text"
+                        value={comment}
+                        onChange={(e) => setComment(e.target.value)}
+                        placeholder="Optional dish feedback..."
+                        className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+                      />
+                      <button
+                        type="submit"
+                        className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
+                      >
+                        Rate
+                      </button>
+                    </form>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -461,113 +494,130 @@ export function MealCard({
               )}
             </div>
 
-            {/* Unified Live Review Form (Single place to rate Today's Meal) */}
-            <form
-              onSubmit={handleLiveReviewSubmit}
-              className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-slate-700">
-                    Rate Today:
-                  </span>
-                  <div className="flex items-center gap-1">
-                    {[1, 2, 3, 4, 5].map((star) => {
-                      const filled = star <= pulseRating;
-                      return (
-                        <button
-                          key={star}
-                          type="button"
-                          onClick={() => setPulseRating(star)}
-                          aria-label={`Rate today's meal ${star} stars`}
-                          className={`flex h-7 w-7 items-center justify-center rounded-md border transition cursor-pointer ${
-                            filled
-                              ? "border-amber-300 bg-amber-50 text-amber-500"
-                              : "border-slate-200 bg-white text-slate-300 hover:border-slate-300 hover:text-amber-400"
-                          }`}
-                        >
-                          <Star
-                            className="h-3.5 w-3.5"
-                            fill={filled ? "currentColor" : "none"}
-                          />
-                        </button>
-                      );
-                    })}
+            {/* Unified Live Review Form (1 review per student per meal; disabled in Guest Mode) */}
+            {isReadOnlyGuest ? (
+              <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-xs font-medium text-slate-600">
+                <Lock className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                Sign in with your hostel invite code to post a Live Meal Pulse
+                review.
+              </div>
+            ) : (
+              <form
+                onSubmit={handleLiveReviewSubmit}
+                className="space-y-2.5 rounded-xl border border-slate-200 bg-white p-3"
+              >
+                {existingUserReview && (
+                  <div className="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1 text-[11px] font-medium text-sky-800">
+                    1 review per meal limit: submitting updates your existing{" "}
+                    <strong>★ {existingUserReview.rating}</strong> review.
+                  </div>
+                )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-slate-700">
+                      Rate Today:
+                    </span>
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => {
+                        const filled = star <= pulseRating;
+                        return (
+                          <button
+                            key={star}
+                            type="button"
+                            onClick={() => setPulseRating(star)}
+                            aria-label={`Rate today's meal ${star} stars`}
+                            className={`flex h-7 w-7 items-center justify-center rounded-md border transition cursor-pointer ${
+                              filled
+                                ? "border-amber-300 bg-amber-50 text-amber-500"
+                                : "border-slate-200 bg-white text-slate-300 hover:border-slate-300 hover:text-amber-400"
+                            }`}
+                          >
+                            <Star
+                              className="h-3.5 w-3.5"
+                              fill={filled ? "currentColor" : "none"}
+                            />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Verdict Toggle */}
+                  <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setPulseVerdict("worth-going")}
+                      className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                        pulseVerdict === "worth-going"
+                          ? "bg-emerald-600 text-white shadow-2xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <ThumbsUp className="h-3 w-3" />
+                      Worth going
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPulseVerdict("skip-it")}
+                      className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                        pulseVerdict === "skip-it"
+                          ? "bg-rose-600 text-white shadow-2xs"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <ThumbsDown className="h-3 w-3" />
+                      Skip it
+                    </button>
                   </div>
                 </div>
 
-                {/* Verdict Toggle */}
-                <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-0.5">
+                {/* Quick Tags */}
+                <div className="flex flex-wrap gap-1.5">
+                  {LIVE_PULSE_TAGS.map((tag) => {
+                    const selected = pulseTags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => togglePulseTag(tag)}
+                        className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition cursor-pointer ${
+                          selected
+                            ? "border-slate-900 bg-slate-900 text-white"
+                            : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300"
+                        }`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={pulseComment}
+                    onChange={(e) => setPulseComment(e.target.value)}
+                    placeholder="How is today's batch? (e.g., hot rotis, long line...)"
+                    className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+                  />
                   <button
-                    type="button"
-                    onClick={() => setPulseVerdict("worth-going")}
-                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                      pulseVerdict === "worth-going"
-                        ? "bg-emerald-600 text-white shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
+                    type="submit"
+                    className="shrink-0 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
                   >
-                    <ThumbsUp className="h-3 w-3" />
-                    Worth going
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPulseVerdict("skip-it")}
-                    className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
-                      pulseVerdict === "skip-it"
-                        ? "bg-rose-600 text-white shadow-2xs"
-                        : "text-slate-600 hover:text-slate-900"
-                    }`}
-                  >
-                    <ThumbsDown className="h-3 w-3" />
-                    Skip it
+                    {existingUserReview
+                      ? "Update My Review"
+                      : "Post Live Review"}
                   </button>
                 </div>
-              </div>
-
-              {/* Quick Tags */}
-              <div className="flex flex-wrap gap-1.5">
-                {LIVE_PULSE_TAGS.map((tag) => {
-                  const selected = pulseTags.includes(tag);
-                  return (
-                    <button
-                      key={tag}
-                      type="button"
-                      onClick={() => togglePulseTag(tag)}
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-medium transition cursor-pointer ${
-                        selected
-                          ? "border-slate-900 bg-slate-900 text-white"
-                          : "border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300"
-                      }`}
-                    >
-                      {tag}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={pulseComment}
-                  onChange={(e) => setPulseComment(e.target.value)}
-                  placeholder="How is today's batch? (e.g., hot rotis, long line...)"
-                  className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
-                />
-                <button
-                  type="submit"
-                  className="shrink-0 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
-                >
-                  Post Live Review
-                </button>
-              </div>
-            </form>
+              </form>
+            )}
 
             {/* Live Reviews Feed */}
             <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
               {mealLiveReviews.length === 0 ? (
                 <div className="rounded-xl border border-dashed border-slate-300 bg-white/60 px-3 py-4 text-center text-xs text-slate-500">
-                  No live reviews posted for this meal today yet. Be the first!
+                  No live reviews posted for this meal today yet.
                 </div>
               ) : (
                 mealLiveReviews.map((review) => (

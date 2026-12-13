@@ -11,14 +11,24 @@ export type MealType = "Breakfast" | "Lunch" | "Snacks" | "Dinner";
 
 export type CostTier = "Low" | "Medium" | "High";
 
-export type RoleView = "student" | "admin";
+export type UserRole =
+  | "platform_owner"
+  | "hostel_super_admin"
+  | "mess_admin"
+  | "student"
+  | "guest";
+
+export type AssignableRole = "hostel_super_admin" | "mess_admin" | "student";
+
+export type UserStatus = "active" | "suspended";
 
 export type AdminTab =
   | "headcount"
+  | "announcements"
   | "inventory"
   | "feedback"
   | "balancer"
-  | "announcements";
+  | "team";
 
 export type PulseVerdict = "worth-going" | "skip-it";
 
@@ -28,6 +38,38 @@ export type KitchenPulseAlertStatus =
   | "normal";
 
 export type RsvpOverride = "auto" | "force_locked" | "force_open";
+
+export interface Hostel {
+  id: string;
+  name: string;
+  capacity: number;
+  status?: "active" | "suspended";
+  createdAt: string;
+}
+
+export interface UserAccount {
+  id: string;
+  fullName: string;
+  email: string;
+  rollNumber?: string;
+  password: string;
+  role: Exclude<UserRole, "guest">;
+  hostelId: string | null;
+  status: UserStatus;
+  joinedViaCode: string;
+  joinedAt: string;
+}
+
+export interface InviteCode {
+  code: string;
+  hostelId: string;
+  targetRole: AssignableRole;
+  maxUses: number;
+  usedCount: number;
+  active: boolean;
+  createdBy: string;
+  createdAt: string;
+}
 
 export interface MealScheduleConfigItem {
   mealType: MealType;
@@ -126,6 +168,7 @@ export interface FeedbackEntry {
 export interface LiveReview {
   id: string;
   mealId: string;
+  userId?: string;
   student: string;
   /** Required 1-5 star rating for today's live meal execution */
   rating: number;
@@ -135,23 +178,42 @@ export interface LiveReview {
   createdAtLabel: string;
 }
 
-export interface MessState {
-  role: RoleView;
-  adminTab: AdminTab;
-  currentStudent: string;
-  selectedDay: DayName;
-  adminDay: DayName;
+export interface HostelData {
   menu: Meal[];
   inventory: string[];
   buyList: string[];
-  /** Map of mealId -> array of student names who opted out (skipping) */
+  /** Map of mealId -> array of student display names/labels who opted out */
   skips: Record<string, string[]>;
   feedback: FeedbackEntry[];
   liveReviews: LiveReview[];
   suggestions: Suggestion[];
-  draftRatings: Record<string, number>;
-  mealScheduleConfig: MealScheduleConfig;
   announcements: Announcement[];
+  mealScheduleConfig: MealScheduleConfig;
+  draftRatings: Record<string, number>;
+}
+
+export type AuthSession =
+  | {
+      mode: "authenticated";
+      userId: string;
+      inspectingHostelId?: string;
+      inspectingView?: "student" | "admin";
+    }
+  | {
+      mode: "guest";
+      hostelId: string;
+    }
+  | null;
+
+export interface MessState {
+  session: AuthSession;
+  hostels: Hostel[];
+  users: UserAccount[];
+  inviteCodes: InviteCode[];
+  hostelDataById: Record<string, HostelData>;
+  adminTab: AdminTab;
+  selectedDay: DayName;
+  adminDay: DayName;
 }
 
 export type IngredientStatus = "in-stock" | "buy-list" | "missing";

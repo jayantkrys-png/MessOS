@@ -1,20 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowBigUp, Plus } from "lucide-react";
+import { ArrowBigUp, Lock, Plus } from "lucide-react";
 import { MEAL_TYPES } from "@/data/seed";
 import { evaluateIngredients } from "@/lib/logic";
 import { useMessStore } from "@/lib/store";
 import type { MealType } from "@/lib/types";
 
 export function SuggestionsBoard() {
-  const { state, addSuggestion, toggleUpvote } = useMessStore();
+  const {
+    hostelData,
+    currentUser,
+    isReadOnlyGuest,
+    addSuggestion,
+    toggleUpvote,
+  } = useMessStore();
   const [dishName, setDishName] = useState("");
   const [mealType, setMealType] = useState<MealType>("Breakfast");
   const [ingredientsText, setIngredientsText] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (isReadOnlyGuest) return;
     const ingredients = ingredientsText
       .split(",")
       .map((s) => s.trim())
@@ -26,7 +33,7 @@ export function SuggestionsBoard() {
     setIngredientsText("");
   };
 
-  const sortedSuggestions = [...state.suggestions].sort(
+  const sortedSuggestions = [...hostelData.suggestions].sort(
     (a, b) => b.upvoters.length - a.upvoters.length,
   );
 
@@ -38,58 +45,69 @@ export function SuggestionsBoard() {
         </h2>
         <p className="mt-0.5 text-xs text-slate-500">
           Suggest new dishes with key ingredients or upvote existing requests.
-          All requests are automatically checked against live mess inventory.
+          All requests are automatically checked against this hostel&apos;s live
+          inventory.
         </p>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="mb-5 grid grid-cols-1 gap-2.5 sm:grid-cols-12"
-      >
-        <input
-          type="text"
-          required
-          value={dishName}
-          onChange={(e) => setDishName(e.target.value)}
-          placeholder="Dish name (e.g., Paneer Bhurji)"
-          className="sm:col-span-4 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
-        />
-        <select
-          value={mealType}
-          onChange={(e) => setMealType(e.target.value as MealType)}
-          aria-label="Suggestion Meal Type"
-          className="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-900"
+      {isReadOnlyGuest ? (
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-medium text-slate-600">
+          <Lock className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+          Sign in with your hostel invite code to suggest new dishes or upvote
+          requests.
+        </div>
+      ) : (
+        <form
+          onSubmit={handleSubmit}
+          className="mb-5 grid grid-cols-1 gap-2.5 sm:grid-cols-12"
         >
-          {MEAL_TYPES.map((mt) => (
-            <option key={mt} value={mt}>
-              {mt}
-            </option>
-          ))}
-        </select>
-        <input
-          type="text"
-          required
-          value={ingredientsText}
-          onChange={(e) => setIngredientsText(e.target.value)}
-          placeholder="Key ingredients, comma-separated (e.g., Paneer, Onions)"
-          className="sm:col-span-4 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
-        />
-        <button
-          type="submit"
-          className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
-        >
-          <Plus className="h-4 w-4" />
-          Suggest
-        </button>
-      </form>
+          <input
+            type="text"
+            required
+            value={dishName}
+            onChange={(e) => setDishName(e.target.value)}
+            placeholder="Dish name (e.g., Paneer Bhurji)"
+            className="sm:col-span-4 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+          />
+          <select
+            value={mealType}
+            onChange={(e) => setMealType(e.target.value as MealType)}
+            aria-label="Suggestion Meal Type"
+            className="sm:col-span-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-slate-900"
+          >
+            {MEAL_TYPES.map((mt) => (
+              <option key={mt} value={mt}>
+                {mt}
+              </option>
+            ))}
+          </select>
+          <input
+            type="text"
+            required
+            value={ingredientsText}
+            onChange={(e) => setIngredientsText(e.target.value)}
+            placeholder="Key ingredients, comma-separated (e.g., Paneer, Onions)"
+            className="sm:col-span-4 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+          />
+          <button
+            type="submit"
+            className="sm:col-span-2 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+            Suggest
+          </button>
+        </form>
+      )}
 
       <div className="space-y-2.5">
         {sortedSuggestions.map((sug) => {
-          const hasUpvoted = sug.upvoters.includes(state.currentStudent);
+          const hasUpvoted = Boolean(
+            currentUser && sug.upvoters.includes(currentUser.fullName),
+          );
           const evalRes = evaluateIngredients(
             sug.ingredients,
-            state.inventory,
-            state.buyList,
+            hostelData.inventory,
+            hostelData.buyList,
           );
 
           let statusBadge = (
@@ -132,11 +150,14 @@ export function SuggestionsBoard() {
               </div>
               <button
                 type="button"
+                disabled={isReadOnlyGuest}
                 onClick={() => toggleUpvote(sug.id)}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition cursor-pointer ${
-                  hasUpvoted
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                className={`inline-flex shrink-0 items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-bold transition ${
+                  isReadOnlyGuest
+                    ? "border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed"
+                    : hasUpvoted
+                      ? "border-slate-900 bg-slate-900 text-white cursor-pointer"
+                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100 cursor-pointer"
                 }`}
               >
                 <ArrowBigUp

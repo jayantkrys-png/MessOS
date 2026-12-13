@@ -1,5 +1,6 @@
 "use client";
 
+import { Eye, LogIn } from "lucide-react";
 import { DAYS } from "@/data/seed";
 import { useMessStore } from "@/lib/store";
 import { AnnouncementsBanner } from "@/components/student/AnnouncementsBanner";
@@ -8,12 +9,44 @@ import { MealCard } from "@/components/student/MealCard";
 import { SuggestionsBoard } from "@/components/student/SuggestionsBoard";
 
 export function StudentView() {
-  const { state, hydrated, todayName, currentMealType, setSelectedDay } =
-    useMessStore();
-  const dayMeals = state.menu.filter((m) => m.day === state.selectedDay);
+  const {
+    state,
+    hostelData,
+    activeHostel,
+    currentUser,
+    isReadOnlyGuest,
+    hydrated,
+    todayName,
+    currentMealType,
+    setSelectedDay,
+    logout,
+  } = useMessStore();
+  const dayMeals = hostelData.menu.filter((m) => m.day === state.selectedDay);
 
   return (
     <div className="space-y-6">
+      {/* Guest Mode Notice */}
+      {isReadOnlyGuest && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start gap-2.5 text-xs text-amber-950 sm:items-center">
+            <Eye className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 sm:mt-0" />
+            <div>
+              <strong>Guest Mode (View-Only):</strong> Sign in with your hostel
+              invite code to interact with Opt-Out RSVP, Live Meal Pulse
+              reviews, Dish Suggestions, and Upvotes.
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={logout}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
+          >
+            <LogIn className="h-3.5 w-3.5" />
+            Sign In / Use Invite Code
+          </button>
+        </div>
+      )}
+
       {/* Strictly View-Only Urgent Surplus & Pinned Announcements Banner */}
       <AnnouncementsBanner />
 
@@ -21,17 +54,26 @@ export function StudentView() {
         <div className="mb-4 flex flex-col gap-2 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900 sm:text-lg">
-              Weekly Mess Menu &amp; Opt-Out RSVP
+              {activeHostel?.name ?? "Hostel"} — Weekly Menu &amp; Opt-Out RSVP
             </h2>
             <p className="mt-0.5 text-xs text-slate-500">
-              Viewing as{" "}
-              <strong className="text-slate-800">{state.currentStudent}</strong>
-              . You are marked Eating by default—tap Skip before cutoff if you
-              won&apos;t attend.
+              {isReadOnlyGuest ? (
+                "Viewing in Guest (Read-Only) mode."
+              ) : (
+                <>
+                  Signed in as{" "}
+                  <strong className="text-slate-800">
+                    {currentUser?.fullName}
+                  </strong>
+                  {currentUser?.rollNumber ? ` (${currentUser.rollNumber})` : ""}
+                  . You are marked Eating by default—tap Skip before cutoff if
+                  you won&apos;t attend.
+                </>
+              )}
             </p>
           </div>
           <span className="self-start rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700 sm:self-auto">
-            Default: Eating
+            {isReadOnlyGuest ? "View-Only" : "Default: Eating"}
           </span>
         </div>
 

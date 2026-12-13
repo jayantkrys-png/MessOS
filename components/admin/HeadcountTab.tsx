@@ -16,13 +16,16 @@ const CUTOFF_PRESETS = [30, 60, 90, 120, 180];
 export function HeadcountTab() {
   const {
     state,
+    hostelData,
+    activeHostel,
     hydrated,
     todayName,
     nowMs,
     setAdminDay,
     updateMealScheduleConfig,
   } = useMessStore();
-  const dayMeals = state.menu.filter((m) => m.day === state.adminDay);
+  const hostelCapacity = activeHostel?.capacity ?? HOSTEL_BASE_STRENGTH;
+  const dayMeals = hostelData.menu.filter((m) => m.day === state.adminDay);
   const isViewingToday = hydrated && state.adminDay === todayName;
 
   return (
@@ -70,12 +73,16 @@ export function HeadcountTab() {
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {dayMeals.map((meal) => {
-            const hc = getMealHeadcount(meal.id, state.skips);
+            const hc = getMealHeadcount(
+              meal.id,
+              hostelData.skips,
+              hostelCapacity,
+            );
             const rsvpStatus = getMealRsvpStatus(
               meal.day,
               meal.mealType,
               todayName,
-              state.mealScheduleConfig,
+              hostelData.mealScheduleConfig,
               hydrated ? nowMs : null,
             );
 
@@ -143,7 +150,7 @@ export function HeadcountTab() {
                       ? "Final Plates to Prep: "
                       : "Est. Plates to Prep: "}
                     <strong className="text-slate-900">{hc.eating}</strong> /{" "}
-                    {HOSTEL_BASE_STRENGTH}
+                    {hostelCapacity}
                   </p>
                 </div>
 
@@ -179,12 +186,12 @@ export function HeadcountTab() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {MEAL_TYPES.map((mealType) => {
-            const cfg = state.mealScheduleConfig[mealType];
+            const cfg = hostelData.mealScheduleConfig[mealType];
             const todayStatus = getMealRsvpStatus(
               todayName,
               mealType,
               todayName,
-              state.mealScheduleConfig,
+              hostelData.mealScheduleConfig,
               hydrated ? nowMs : null,
             );
             const startMins = parseTimeToMinutes(cfg.startTime);

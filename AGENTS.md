@@ -40,6 +40,25 @@ This document locks in the non-negotiable product rules and architecture convent
    - All announcements and post-meal **Surplus Food** broadcasts (`surplus` | `timing` | `menu` | `general`) are created, pinned, marked finished/reopened, and deleted exclusively in Admin View.
    - Student View is strictly read-only: displaying an urgent top banner for active Surplus alerts or active pinned announcements, plus a read-only Mess Announcements feed, with zero create, edit, lock, or delete controls.
 
+9. **Landing Page Routing & Session Persistence**
+   - `/` renders the Landing Page whenever `session === null` (no global Student/Admin switcher for regular users).
+   - Logging in, signing up, or entering Guest mode routes directly to that user's exact role and hostel dashboard and persists until **Log Out**.
+
+10. **Multi-Hostel Isolation (`hostelId`)**
+    - Every operational dataset (`menu`, `skips`, `feedback`, `liveReviews`, `suggestions`, `inventory`, `buyList`, `announcements`, `mealScheduleConfig`) is strictly isolated per `hostelId`, using each hostel's own `capacity` for headcount calculations.
+
+11. **Invite-Code Auth, Mandatory Full Name & 1-Review-Per-Meal**
+    - Sign-ups strictly require non-empty `fullName`, unique case-insensitive `email` (`1 email = 1 account`), `password`, and a valid active `inviteCode` with `usedCount < maxUses`.
+    - `suspended` accounts are blocked from logging in (`"Access revoked by hostel admin"`).
+    - Verified students are limited to **1 Live Review per meal** (re-submitting updates their existing review in-place rather than duplicating).
+
+12. **5-Role Hierarchy & Admin Roster Auditing**
+    - Roles: `"platform_owner"` | `"hostel_super_admin"` | `"mess_admin"` | `"student"` | `"guest"`.
+    - `guest` is strictly view-only (RSVP, Live Reviews, Suggestions, and Upvotes disabled) and enters via text-based hostel name lookup matching `active` hostels only (never revealing `suspended` hostels or exposing a full dropdown).
+    - `mess_admin` operates their hostel's mess dashboard without access to invite codes or user rosters.
+    - `hostel_super_admin` has full hostel admin controls plus **Team & Invite Codes** featuring the top-priority **Authorized Mess Admins Roster** (Full Name, Email, Invite Code Used, Joined Date/Time, Status, Suspend/Reactivate), Invite Code Manager, and searchable Students list + spam review moderation.
+    - `platform_owner` manages all hostels via the **Platform Owner Console** (create hostel + auto-generate single-use Super Admin setup code, Super Admins Roster with Revoke/Suspend, and 1-click **Inspect Hostel**).
+
 ## Project Structure
 
 - `/prototype/messos_functional_mvp.html` — Original single-file wireframe/prototype kept for reference.

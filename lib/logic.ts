@@ -1,10 +1,12 @@
 import { DAYS, HOSTEL_BASE_STRENGTH, SWAP_CATALOG } from "@/data/seed";
 import type {
   Announcement,
+  AssignableRole,
   BalancerRecommendation,
   CostTier,
   DayName,
   FeedbackEntry,
+  Hostel,
   IngredientEvaluation,
   IngredientStatus,
   KitchenPulseAlertStatus,
@@ -17,6 +19,7 @@ import type {
   MealType,
   Suggestion,
   TodayPulseStats,
+  UserRole,
 } from "@/lib/types";
 
 const COST_RANK: Record<CostTier, number> = {
@@ -330,12 +333,81 @@ export function getKitchenPulseAlert(
 export function getMealHeadcount(
   mealId: string,
   skips: Record<string, string[]>,
+  hostelCapacity: number = HOSTEL_BASE_STRENGTH,
 ): MealHeadcount {
+  const capacity = Math.max(1, hostelCapacity);
   const skippedStudents = skips[mealId] || [];
   const skipping = skippedStudents.length;
-  const eating = Math.max(0, HOSTEL_BASE_STRENGTH - skipping);
-  const pct = Math.round((eating / HOSTEL_BASE_STRENGTH) * 100);
+  const eating = Math.max(0, capacity - skipping);
+  const pct = Math.round((eating / capacity) * 100);
   return { eating, skipping, pct, skippedStudents };
+}
+
+export function getRoleLabel(role: UserRole): string {
+  switch (role) {
+    case "platform_owner":
+      return "Platform Owner";
+    case "hostel_super_admin":
+      return "Hostel Super Admin";
+    case "mess_admin":
+      return "Mess Admin";
+    case "student":
+      return "Verified Student";
+    case "guest":
+      return "Guest (View-Only)";
+  }
+}
+
+export function formatJoinedTimestamp(date: Date = new Date()): string {
+  return date.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+export function generateInviteCodeString(
+  hostelName: string,
+  targetRole: AssignableRole,
+): string {
+  const cleanPrefix =
+    hostelName
+      .replace(/[^a-zA-Z0-9\s]/g, "")
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((w) => w.slice(0, 4).toUpperCase())
+      .join("") || "HST";
+  const roleTag =
+    targetRole === "hostel_super_admin"
+      ? "SETUP"
+      : targetRole === "mess_admin"
+        ? "ADM"
+        : "STU";
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `${cleanPrefix}-${roleTag}-${rand}`;
+}
+
+/**
+ * Matches active hostels by case-insensitive, whitespace-trimmed name.
+ * Never matches or exposes suspended hostels.
+ */
+export function matchActiveHostels(
+  query: string,
+  hostels: Hostel[],
+): { exactMatch: Hostel | null; matches: Hostel[] } {
+  const q = norm(query);
+  const activeHostels = hostels.filter(
+    (h) => (h.status ?? "active") === "active",
+  );
+  if (!q) {
+    return { exactMatch: null, matches: [] };
+  }
+  const exactMatch = activeHostels.find((h) => norm(h.name) === q) ?? null;
+  const matches = activeHostels.filter((h) => norm(h.name).includes(q));
+  return { exactMatch, matches };
 }
 
 export function inferCostTier(dishName: string): CostTier {

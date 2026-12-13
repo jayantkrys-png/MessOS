@@ -10,10 +10,10 @@ import { useMessStore } from "@/lib/store";
  * active Surplus Food alert or an active Pinned announcement.
  */
 export function AnnouncementsBanner() {
-  const { state } = useMessStore();
+  const { hostelData } = useMessStore();
 
   const urgentItems = sortAnnouncementsForDisplay(
-    state.announcements.filter(
+    hostelData.announcements.filter(
       (a) => a.status === "active" && (a.category === "surplus" || a.pinned),
     ),
   );

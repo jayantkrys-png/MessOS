@@ -10,8 +10,8 @@ import { useMessStore } from "@/lib/store";
  * Zero create, edit, lock, or delete controls are exposed here.
  */
 export function AnnouncementsSection() {
-  const { state } = useMessStore();
-  const sorted = sortAnnouncementsForDisplay(state.announcements);
+  const { hostelData } = useMessStore();
+  const sorted = sortAnnouncementsForDisplay(hostelData.announcements);
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs">

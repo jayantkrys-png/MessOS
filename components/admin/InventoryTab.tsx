@@ -7,7 +7,7 @@ import { useMessStore } from "@/lib/store";
 
 export function InventoryTab() {
   const {
-    state,
+    hostelData,
     addInventoryItem,
     removeInventoryItem,
     moveToBuyList,
@@ -53,7 +53,7 @@ export function InventoryTab() {
               In-Stock Inventory
             </h3>
             <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-              {state.inventory.length} items
+              {hostelData.inventory.length} items
             </span>
           </div>
 
@@ -76,10 +76,10 @@ export function InventoryTab() {
           </form>
 
           <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
-            {state.inventory.length === 0 ? (
+            {hostelData.inventory.length === 0 ? (
               <EmptyState message="No items in stock." />
             ) : (
-              state.inventory.map((item) => (
+              hostelData.inventory.map((item) => (
                 <div
                   key={item}
                   className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"
@@ -116,7 +116,7 @@ export function InventoryTab() {
               Procurable / Can Buy List
             </h3>
             <span className="inline-flex items-center rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-700">
-              {state.buyList.length} items
+              {hostelData.buyList.length} items
             </span>
           </div>
 
@@ -139,10 +139,10 @@ export function InventoryTab() {
           </form>
 
           <div className="max-h-96 space-y-2 overflow-y-auto pr-1">
-            {state.buyList.length === 0 ? (
+            {hostelData.buyList.length === 0 ? (
               <EmptyState message="No procurable items listed." />
             ) : (
-              state.buyList.map((item) => (
+              hostelData.buyList.map((item) => (
                 <div
                   key={item}
                   className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm"

@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Megaphone,
   Package,
+  ShieldCheck,
   SlidersHorizontal,
 } from "lucide-react";
 import { HOSTEL_BASE_STRENGTH } from "@/data/seed";
@@ -21,50 +22,78 @@ import { HeadcountTab } from "@/components/admin/HeadcountTab";
 import { InventoryTab } from "@/components/admin/InventoryTab";
 import { KitchenPulseCard } from "@/components/admin/KitchenPulseCard";
 import { MenuBalancerTab } from "@/components/admin/MenuBalancerTab";
+import { TeamManagementTab } from "@/components/admin/TeamManagementTab";
 
-const ADMIN_TABS: {
+const BASE_ADMIN_TABS: {
   id: AdminTab;
   label: string;
   icon: React.ComponentType<{ className?: string }>;
+  superAdminOnly?: boolean;
 }[] = [
   { id: "headcount", label: "Headcount & Cutoffs", icon: BarChart3 },
   { id: "announcements", label: "Announcements & Surplus", icon: Megaphone },
   { id: "inventory", label: "Inventory & Buy List", icon: Package },
   { id: "feedback", label: "Feedback & Requests", icon: ClipboardList },
   { id: "balancer", label: "Smart Menu Balancer", icon: SlidersHorizontal },
+  {
+    id: "team",
+    label: "Team & Invite Codes",
+    icon: ShieldCheck,
+    superAdminOnly: true,
+  },
 ];
 
 export function AdminView() {
-  const { state, setAdminTab } = useMessStore();
+  const {
+    state,
+    hostelData,
+    activeHostel,
+    effectiveRole,
+    setAdminTab,
+  } = useMessStore();
 
-  const adminDayMeals = state.menu.filter((m) => m.day === state.adminDay);
+  const isSuperAdmin = effectiveRole === "hostel_super_admin";
+  const visibleTabs = BASE_ADMIN_TABS.filter(
+    (tab) => !tab.superAdminOnly || isSuperAdmin,
+  );
+  const activeTab: AdminTab =
+    state.adminTab === "team" && !isSuperAdmin ? "headcount" : state.adminTab;
+
+  const hostelCapacity = activeHostel?.capacity ?? HOSTEL_BASE_STRENGTH;
+  const adminDayMeals = hostelData.menu.filter(
+    (m) => m.day === state.adminDay,
+  );
   const totalMealsEating = adminDayMeals.reduce(
-    (sum, m) => sum + getMealHeadcount(m.id, state.skips).eating,
+    (sum, m) =>
+      sum + getMealHeadcount(m.id, hostelData.skips, hostelCapacity).eating,
     0,
   );
   const avgPlates =
     adminDayMeals.length > 0
       ? Math.round(totalMealsEating / adminDayMeals.length)
-      : HOSTEL_BASE_STRENGTH;
+      : hostelCapacity;
 
   const flaggedCount = getFlaggedMealsAndRecommendations(
-    state.menu,
-    state.feedback,
-    state.liveReviews,
-    state.suggestions,
-    state.inventory,
-    state.buyList,
+    hostelData.menu,
+    hostelData.feedback,
+    hostelData.liveReviews,
+    hostelData.suggestions,
+    hostelData.inventory,
+    hostelData.buyList,
   ).length;
 
-  const feasibleRequestsCount = state.suggestions.filter(
+  const feasibleRequestsCount = hostelData.suggestions.filter(
     (s) =>
-      evaluateIngredients(s.ingredients, state.inventory, state.buyList)
-        .isFeasible,
+      evaluateIngredients(
+        s.ingredients,
+        hostelData.inventory,
+        hostelData.buyList,
+      ).isFeasible,
   ).length;
   const excludedRequestsCount =
-    state.suggestions.length - feasibleRequestsCount;
+    hostelData.suggestions.length - feasibleRequestsCount;
 
-  const activeSurplusCount = state.announcements.filter(
+  const activeSurplusCount = hostelData.announcements.filter(
     (a) => a.category === "surplus" && a.status === "active",
   ).length;
 
@@ -77,10 +106,10 @@ export function AdminView() {
             Hostel Strength
           </div>
           <div className="mt-1 text-2xl font-bold text-slate-900">
-            {HOSTEL_BASE_STRENGTH}
+            {hostelCapacity}
           </div>
           <div className="mt-0.5 text-xs text-slate-500">
-            Opt-out default active
+            {activeHostel?.name ?? "Active Hostel"}
           </div>
         </div>
 
@@ -107,7 +136,8 @@ export function AdminView() {
             </span>
           </div>
           <div className="mt-0.5 text-xs text-slate-500">
-            Gated by {state.inventory.length + state.buyList.length} ingredients
+            Gated by {hostelData.inventory.length + hostelData.buyList.length}{" "}
+            ingredients
           </div>
         </div>
 
@@ -132,8 +162,8 @@ export function AdminView() {
         aria-label="Admin Sections"
         className="no-scrollbar flex gap-2 overflow-x-auto pb-1"
       >
-        {ADMIN_TABS.map(({ id, label, icon: Icon }) => {
-          const active = state.adminTab === id;
+        {visibleTabs.map(({ id, label, icon: Icon }) => {
+          const active = activeTab === id;
           return (
             <button
               key={id}
@@ -164,11 +194,12 @@ export function AdminView() {
       </nav>
 
       {/* Active Admin Panel */}
-      {state.adminTab === "headcount" && <HeadcountTab />}
-      {state.adminTab === "announcements" && <AnnouncementsTab />}
-      {state.adminTab === "inventory" && <InventoryTab />}
-      {state.adminTab === "feedback" && <FeedbackDemandTab />}
-      {state.adminTab === "balancer" && <MenuBalancerTab />}
+      {activeTab === "headcount" && <HeadcountTab />}
+      {activeTab === "announcements" && <AnnouncementsTab />}
+      {activeTab === "inventory" && <InventoryTab />}
+      {activeTab === "feedback" && <FeedbackDemandTab />}
+      {activeTab === "balancer" && <MenuBalancerTab />}
+      {activeTab === "team" && isSuperAdmin && <TeamManagementTab />}
     </div>
   );
 }

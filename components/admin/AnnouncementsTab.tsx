@@ -24,7 +24,7 @@ const CATEGORY_OPTIONS: { value: AnnouncementCategory; label: string }[] = [
 
 export function AnnouncementsTab() {
   const {
-    state,
+    hostelData,
     addAnnouncement,
     toggleAnnouncementStatus,
     togglePinAnnouncement,
@@ -57,7 +57,7 @@ export function AnnouncementsTab() {
     }
   };
 
-  const sorted = sortAnnouncementsForDisplay(state.announcements);
+  const sorted = sortAnnouncementsForDisplay(hostelData.announcements);
 
   return (
     <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs">
@@ -206,7 +206,7 @@ export function AnnouncementsTab() {
             Active &amp; Recent Broadcasts
           </h3>
           <span className="text-xs text-slate-500">
-            {state.announcements.filter((a) => a.status === "active").length}{" "}
+            {hostelData.announcements.filter((a) => a.status === "active").length}{" "}
             active
           </span>
         </div>

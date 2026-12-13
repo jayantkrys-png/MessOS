@@ -10,15 +10,15 @@ import { getFlaggedMealsAndRecommendations } from "@/lib/logic";
 import { useMessStore } from "@/lib/store";
 
 export function MenuBalancerTab() {
-  const { state, applyCatalogSwap, applySuggestionSwap } = useMessStore();
+  const { hostelData, applyCatalogSwap, applySuggestionSwap } = useMessStore();
 
   const recommendations = getFlaggedMealsAndRecommendations(
-    state.menu,
-    state.feedback,
-    state.liveReviews,
-    state.suggestions,
-    state.inventory,
-    state.buyList,
+    hostelData.menu,
+    hostelData.feedback,
+    hostelData.liveReviews,
+    hostelData.suggestions,
+    hostelData.inventory,
+    hostelData.buyList,
   );
 
   return (

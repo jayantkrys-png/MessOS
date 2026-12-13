@@ -56,13 +56,17 @@ function MealRankList({
 }
 
 export function FeedbackDemandTab() {
-  const { state, toggleApproveSuggestion, allowMissingInBuyList } =
+  const { hostelData, toggleApproveSuggestion, allowMissingInBuyList } =
     useMessStore();
 
-  const ratedMeals = state.menu
+  const ratedMeals = hostelData.menu
     .map((meal) => ({
       meal,
-      stats: getMealLifetimeStats(meal, state.feedback, state.liveReviews),
+      stats: getMealLifetimeStats(
+        meal,
+        hostelData.feedback,
+        hostelData.liveReviews,
+      ),
     }))
     .filter((x) => x.stats.count > 0 && x.stats.avg !== null);
 
@@ -73,11 +77,11 @@ export function FeedbackDemandTab() {
     .sort((a, b) => (a.stats.avg ?? 0) - (b.stats.avg ?? 0))
     .slice(0, 3);
 
-  const recentComments = state.feedback
+  const recentComments = hostelData.feedback
     .filter((f) => f.comment && f.comment.trim().length > 0)
     .slice(0, 6);
 
-  const sortedSuggestions = [...state.suggestions].sort(
+  const sortedSuggestions = [...hostelData.suggestions].sort(
     (a, b) => b.upvoters.length - a.upvoters.length,
   );
 
@@ -90,8 +94,8 @@ export function FeedbackDemandTab() {
   for (const sug of sortedSuggestions) {
     const evalRes = evaluateIngredients(
       sug.ingredients,
-      state.inventory,
-      state.buyList,
+      hostelData.inventory,
+      hostelData.buyList,
     );
     if (evalRes.isFeasible) eligible.push({ sug, evalRes });
     else excluded.push({ sug, evalRes });
@@ -135,7 +139,7 @@ export function FeedbackDemandTab() {
           ) : (
             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
               {recentComments.map((fb) => {
-                const meal = state.menu.find((m) => m.id === fb.mealId);
+                const meal = hostelData.menu.find((m) => m.id === fb.mealId);
                 return (
                   <div
                     key={fb.id}

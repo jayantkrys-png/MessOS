@@ -10,23 +10,26 @@ import {
 import { useMessStore } from "@/lib/store";
 
 export function KitchenPulseCard() {
-  const { state, hydrated, todayName, currentMealType } = useMessStore();
+  const { hostelData, hydrated, todayName, currentMealType } = useMessStore();
 
   const currentMealId = getCurrentMealId(
-    state.menu,
+    hostelData.menu,
     todayName,
     currentMealType,
   );
-  const currentMeal = state.menu.find((m) => m.id === currentMealId);
+  const currentMeal = hostelData.menu.find((m) => m.id === currentMealId);
 
   if (!currentMeal || !hydrated) return null;
 
   const lifetimeStats = getMealLifetimeStats(
     currentMeal,
-    state.feedback,
-    state.liveReviews,
+    hostelData.feedback,
+    hostelData.liveReviews,
   );
-  const todayStats = getTodayPulseStats(currentMeal.id, state.liveReviews);
+  const todayStats = getTodayPulseStats(
+    currentMeal.id,
+    hostelData.liveReviews,
+  );
   const alert = getKitchenPulseAlert(lifetimeStats.avg, todayStats.avg);
 
   return (
