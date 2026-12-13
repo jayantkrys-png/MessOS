@@ -10,54 +10,77 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import {
+  INITIAL_ANNOUNCEMENTS,
   INITIAL_BUY_LIST,
   INITIAL_FEEDBACK,
   INITIAL_INVENTORY,
+  INITIAL_MEAL_SCHEDULE_CONFIG,
   INITIAL_MENU_DATA,
   INITIAL_SKIPS,
   INITIAL_SUGGESTIONS,
   SIMULATED_STUDENTS,
   SWAP_CATALOG,
+  buildInitialLiveReviews,
 } from "@/data/seed";
-import { getTodayName, inferCostTier, norm } from "@/lib/logic";
+import {
+  getCurrentMealId,
+  getCurrentMealType,
+  getMealRsvpStatus,
+  getTodayName,
+  inferCostTier,
+  norm,
+} from "@/lib/logic";
 import type {
   AdminTab,
+  AnnouncementCategory,
   DayName,
+  MealScheduleConfigItem,
   MealType,
   MessState,
+  PulseVerdict,
   RoleView,
 } from "@/lib/types";
 
-const STORAGE_KEY = "messos_next_app_v1";
+const STORAGE_KEY = "messos_next_app_v3";
 
 function clone<T>(val: T): T {
   return JSON.parse(JSON.stringify(val));
 }
 
-function createDefaultState(day: DayName = "Monday"): MessState {
+function createDefaultState(
+  day: DayName = "Monday",
+  mealType: MealType = "Breakfast",
+): MessState {
+  const menu = clone(INITIAL_MENU_DATA);
+  const currentMealId = getCurrentMealId(menu, day, mealType);
+
   return {
     role: "student",
     adminTab: "headcount",
     currentStudent: SIMULATED_STUDENTS[0],
     selectedDay: day,
     adminDay: day,
-    menu: clone(INITIAL_MENU_DATA),
+    menu,
     inventory: [...INITIAL_INVENTORY],
     buyList: [...INITIAL_BUY_LIST],
     skips: clone(INITIAL_SKIPS),
     feedback: clone(INITIAL_FEEDBACK),
+    liveReviews: buildInitialLiveReviews(currentMealId),
     suggestions: clone(INITIAL_SUGGESTIONS),
     draftRatings: {},
+    mealScheduleConfig: clone(INITIAL_MEAL_SCHEDULE_CONFIG),
+    announcements: clone(INITIAL_ANNOUNCEMENTS),
   };
 }
 
-const SERVER_SNAPSHOT: MessState = createDefaultState("Monday");
+const SERVER_SNAPSHOT: MessState = createDefaultState("Monday", "Breakfast");
 let clientSnapshot: MessState | null = null;
 const listeners = new Set<() => void>();
 
 function loadClientSnapshot(): MessState {
   if (clientSnapshot) return clientSnapshot;
   const today = getTodayName();
+  const mealType = getCurrentMealType();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -65,7 +88,10 @@ function loadClientSnapshot(): MessState {
       if (
         parsed &&
         Array.isArray(parsed.menu) &&
-        Array.isArray(parsed.inventory)
+        Array.isArray(parsed.inventory) &&
+        Array.isArray(parsed.liveReviews) &&
+        parsed.mealScheduleConfig &&
+        Array.isArray(parsed.announcements)
       ) {
         clientSnapshot = parsed;
         return clientSnapshot;
@@ -74,7 +100,7 @@ function loadClientSnapshot(): MessState {
   } catch {
     // Fall back to in-memory snapshot when localStorage is unavailable
   }
-  clientSnapshot = createDefaultState(today);
+  clientSnapshot = createDefaultState(today, mealType);
   return clientSnapshot;
 }
 
@@ -106,12 +132,64 @@ function setStoreState(updater: (prev: MessState) => MessState): void {
   listeners.forEach((listener) => listener());
 }
 
+// External 30s clock store for live countdown timers without effect setState
+let clockMs: number | null = null;
+const clockListeners = new Set<() => void>();
+let clockInterval: ReturnType<typeof setInterval> | null = null;
+
+function subscribeClock(listener: () => void): () => void {
+  clockListeners.add(listener);
+  if (clockInterval === null && typeof window !== "undefined") {
+    clockMs = Date.now();
+    clockInterval = setInterval(() => {
+      clockMs = Date.now();
+      clockListeners.forEach((l) => l());
+    }, 30_000);
+  }
+  return () => {
+    clockListeners.delete(listener);
+    if (clockListeners.size === 0 && clockInterval !== null) {
+      clearInterval(clockInterval);
+      clockInterval = null;
+    }
+  };
+}
+
+function getClockSnapshot(): number | null {
+  if (clockMs === null && typeof window !== "undefined") {
+    clockMs = Date.now();
+  }
+  return clockMs;
+}
+
+function getServerClockSnapshot(): number | null {
+  return null;
+}
+
 const noopSubscribe = () => () => {};
+
+interface LiveReviewInput {
+  rating: number;
+  verdict: PulseVerdict;
+  tags: string[];
+  comment: string;
+}
+
+interface NewAnnouncementInput {
+  category: AnnouncementCategory;
+  title: string;
+  message: string;
+  effectiveFor?: string;
+  portionsLeft?: string;
+  pinned: boolean;
+}
 
 interface MessContextValue {
   state: MessState;
   hydrated: boolean;
   todayName: DayName;
+  currentMealType: MealType;
+  nowMs: number | null;
   toastMessage: string | null;
   dismissToast: () => void;
   setRole: (role: RoleView) => void;
@@ -122,6 +200,15 @@ interface MessContextValue {
   toggleRsvp: (mealId: string) => void;
   pickStar: (mealId: string, star: number) => void;
   submitFeedback: (mealId: string, comment: string) => boolean;
+  submitLiveReview: (mealId: string, input: LiveReviewInput) => boolean;
+  updateMealScheduleConfig: (
+    mealType: MealType,
+    patch: Partial<Omit<MealScheduleConfigItem, "mealType">>,
+  ) => void;
+  addAnnouncement: (input: NewAnnouncementInput) => boolean;
+  toggleAnnouncementStatus: (id: string) => void;
+  togglePinAnnouncement: (id: string) => void;
+  deleteAnnouncement: (id: string) => void;
   addSuggestion: (
     dishName: string,
     mealType: MealType,
@@ -154,7 +241,16 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
     () => true,
     () => false,
   );
+  const nowMs = useSyncExternalStore(
+    subscribeClock,
+    getClockSnapshot,
+    getServerClockSnapshot,
+  );
+
   const todayName: DayName = hydrated ? getTodayName() : "Monday";
+  const currentMealType: MealType = hydrated
+    ? getCurrentMealType()
+    : "Breakfast";
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -205,6 +301,22 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
   const toggleRsvp = useCallback(
     (mealId: string) => {
       setStoreState((prev) => {
+        const targetMeal = prev.menu.find((m) => m.id === mealId);
+        if (!targetMeal) return prev;
+
+        const rsvpStatus = getMealRsvpStatus(
+          targetMeal.day,
+          targetMeal.mealType,
+          getTodayName(),
+          prev.mealScheduleConfig,
+          Date.now(),
+        );
+
+        if (rsvpStatus.isLocked) {
+          showToast("RSVP is locked for this meal — kitchen prep has started.");
+          return prev;
+        }
+
         const existing = prev.skips[mealId] || [];
         const isCurrentlySkipping = existing.includes(prev.currentStudent);
         const updatedList = isCurrentlySkipping
@@ -225,6 +337,135 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
           },
         };
       });
+    },
+    [showToast],
+  );
+
+  const updateMealScheduleConfig = useCallback(
+    (
+      mealType: MealType,
+      patch: Partial<Omit<MealScheduleConfigItem, "mealType">>,
+    ) => {
+      setStoreState((prev) => {
+        const current = prev.mealScheduleConfig[mealType];
+        const nextItem: MealScheduleConfigItem = {
+          ...current,
+          ...patch,
+          cutoffMinutesBefore:
+            patch.cutoffMinutesBefore !== undefined
+              ? Math.max(0, Math.min(720, patch.cutoffMinutesBefore))
+              : current.cutoffMinutesBefore,
+        };
+        return {
+          ...prev,
+          mealScheduleConfig: {
+            ...prev.mealScheduleConfig,
+            [mealType]: nextItem,
+          },
+        };
+      });
+
+      if (patch.manualOverride === "force_locked") {
+        showToast(`${mealType} RSVP force-locked for kitchen prep.`);
+      } else if (patch.manualOverride === "force_open") {
+        showToast(`${mealType} RSVP reopened by Admin.`);
+      } else if (patch.manualOverride === "auto") {
+        showToast(`${mealType} RSVP returned to Auto Timer.`);
+      } else {
+        showToast(`Updated ${mealType} cutoff schedule.`);
+      }
+    },
+    [showToast],
+  );
+
+  const addAnnouncement = useCallback(
+    (input: NewAnnouncementInput): boolean => {
+      const title = input.title.trim();
+      const message = input.message.trim();
+      if (!title || !message) return false;
+
+      setStoreState((prev) => ({
+        ...prev,
+        announcements: [
+          {
+            id: `ann-${Date.now()}`,
+            category: input.category,
+            title,
+            message,
+            effectiveFor: input.effectiveFor?.trim() || undefined,
+            portionsLeft:
+              input.category === "surplus"
+                ? input.portionsLeft?.trim() || undefined
+                : undefined,
+            createdAt: "Just now",
+            status: "active",
+            pinned: input.pinned,
+          },
+          ...prev.announcements,
+        ],
+      }));
+      showToast(
+        input.category === "surplus"
+          ? `Broadcasted Surplus Food alert: "${title}".`
+          : `Published announcement: "${title}".`,
+      );
+      return true;
+    },
+    [showToast],
+  );
+
+  const toggleAnnouncementStatus = useCallback(
+    (id: string) => {
+      setStoreState((prev) => {
+        const target = prev.announcements.find((a) => a.id === id);
+        if (!target) return prev;
+        const nextStatus =
+          target.status === "active" ? "finished" : "active";
+        showToast(
+          nextStatus === "finished"
+            ? `Marked "${target.title}" as Finished.`
+            : `Reopened "${target.title}".`,
+        );
+        return {
+          ...prev,
+          announcements: prev.announcements.map((a) =>
+            a.id === id ? { ...a, status: nextStatus } : a,
+          ),
+        };
+      });
+    },
+    [showToast],
+  );
+
+  const togglePinAnnouncement = useCallback(
+    (id: string) => {
+      setStoreState((prev) => {
+        const target = prev.announcements.find((a) => a.id === id);
+        if (!target) return prev;
+        const nextPinned = !target.pinned;
+        showToast(
+          nextPinned
+            ? `Pinned "${target.title}" to top.`
+            : `Unpinned "${target.title}".`,
+        );
+        return {
+          ...prev,
+          announcements: prev.announcements.map((a) =>
+            a.id === id ? { ...a, pinned: nextPinned } : a,
+          ),
+        };
+      });
+    },
+    [showToast],
+  );
+
+  const deleteAnnouncement = useCallback(
+    (id: string) => {
+      setStoreState((prev) => ({
+        ...prev,
+        announcements: prev.announcements.filter((a) => a.id !== id),
+      }));
+      showToast("Announcement deleted.");
     },
     [showToast],
   );
@@ -251,7 +492,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         submitted = true;
         const nextDrafts = { ...prev.draftRatings };
         delete nextDrafts[mealId];
-        showToast(`Submitted ${rating}★ rating.`);
+        showToast(`Submitted ${rating}★ lifetime rating.`);
         return {
           ...prev,
           feedback: [
@@ -268,6 +509,35 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         };
       });
       return submitted;
+    },
+    [showToast],
+  );
+
+  const submitLiveReview = useCallback(
+    (mealId: string, input: LiveReviewInput): boolean => {
+      if (!input.rating || input.rating < 1 || input.rating > 5) {
+        showToast("Select a 1–5 star rating for today's meal.");
+        return false;
+      }
+
+      setStoreState((prev) => ({
+        ...prev,
+        liveReviews: [
+          {
+            id: `lp-${Date.now()}`,
+            mealId,
+            student: prev.currentStudent,
+            rating: input.rating,
+            verdict: input.verdict,
+            tags: input.tags,
+            comment: input.comment.trim(),
+            createdAtLabel: "Just now",
+          },
+          ...prev.liveReviews,
+        ],
+      }));
+      showToast(`Posted ${input.rating}★ Live Meal Pulse review.`);
+      return true;
     },
     [showToast],
   );
@@ -464,10 +734,13 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
                   protein: swap.protein,
                   carbs: swap.carbs,
                   fat: swap.fat,
+                  lifetimeRating: null,
+                  lifetimeRatingCount: 0,
                 }
               : m,
           ),
           feedback: prev.feedback.filter((f) => f.mealId !== mealId),
+          liveReviews: prev.liveReviews.filter((r) => r.mealId !== mealId),
         };
       });
     },
@@ -491,6 +764,8 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
                   ...m,
                   items: [sug.dishName, ...m.items.slice(1)],
                   protein: Math.max(m.protein + 6, 18),
+                  lifetimeRating: null,
+                  lifetimeRatingCount: 0,
                 }
               : m,
           ),
@@ -498,6 +773,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
             s.id === sugId ? { ...s, approved: true } : s,
           ),
           feedback: prev.feedback.filter((f) => f.mealId !== mealId),
+          liveReviews: prev.liveReviews.filter((r) => r.mealId !== mealId),
         };
       });
     },
@@ -506,7 +782,8 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
 
   const resetDemo = useCallback(() => {
     const today = getTodayName();
-    setStoreState(() => createDefaultState(today));
+    const mealType = getCurrentMealType();
+    setStoreState(() => createDefaultState(today, mealType));
     showToast("Demo data reset to defaults.");
   }, [showToast]);
 
@@ -516,6 +793,8 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         state,
         hydrated,
         todayName,
+        currentMealType,
+        nowMs,
         toastMessage,
         dismissToast,
         setRole,
@@ -526,6 +805,12 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         toggleRsvp,
         pickStar,
         submitFeedback,
+        submitLiveReview,
+        updateMealScheduleConfig,
+        addAnnouncement,
+        toggleAnnouncementStatus,
+        togglePinAnnouncement,
+        deleteAnnouncement,
         addSuggestion,
         toggleUpvote,
         toggleApproveSuggestion,

@@ -25,6 +25,21 @@ This document locks in the non-negotiable product rules and architecture convent
 5. **Data Separation**
    - All 28 weekly meals (7 days × 4 meals), initial inventory lists (`INITIAL_INVENTORY`, `INITIAL_BUY_LIST`), `SWAP_CATALOG`, initial suggestions, and initial feedback must live strictly in **`/data/seed.ts`** so real hostel menus and vendor lists can be swapped in easily without modifying components or business logic.
 
+6. **Dual-Rating System (`Lifetime` = Menu Strategy, `Today` = Kitchen Execution)**
+   - **Lifetime Rating** (`lifetimeAvg` & `lifetimeTotalCount`) folds Today's Live Meal Pulse ratings and feedback into each meal's seeded historical weighted average: `(historicalSum + todaySum) / (historicalCount + todayCount)`. Best/Worst dish rankings and Smart Menu Balancer flagging (`avg <= 2.8`) are driven **strictly** by Lifetime Rating.
+   - **Today's Rating** (`todayRating` & `todayReviewCount`) is calculated **purely** from today's Live Meal Pulse reviews for the current meal (each review requires a 1–5 star `rating`, `"worth-going"` / `"skip-it"` verdict, optional quick tags, and comment).
+   - **Single Rating Input on Current Meal**: Students rate the current meal exclusively inside the unified Live Meal Pulse form (no duplicate star pickers on the current meal card).
+   - **Kitchen Execution Alerts**: Admin Mid-Meal Kitchen Pulse compares Today's Rating against Lifetime Rating—surfacing an **Execution Alert** when `lifetimeRating - todayRating >= 1.0`, and a **Great Batch** callout when `todayRating - lifetimeRating >= 0.7`, without forcing permanent menu swaps.
+
+7. **Admin-Controlled RSVP Prep Cutoff**
+   - Each meal slot (`Breakfast`, `Lunch`, `Snacks`, `Dinner`) has an Admin-configurable `startTime` (24h), `cutoffMinutesBefore` (default `120` mins), and `manualOverride` (`"auto"` | `"force_locked"` | `"force_open"`).
+   - Today's meals lock automatically once `(startTime - cutoffMinutesBefore)` passes unless overridden by Admin; future days remain open for Opt-Out RSVP until their cutoff approaches.
+   - When locked, Student View disables the Opt-Out toggle (`Locked: Eating` / `Locked: Skipping`) and Admin Headcount Forecast switches from **Live Estimate (RSVP Open)** to **Final Locked Headcount (Prep Ready)**.
+
+8. **View-Only Student Announcements & Surplus Broadcast**
+   - All announcements and post-meal **Surplus Food** broadcasts (`surplus` | `timing` | `menu` | `general`) are created, pinned, marked finished/reopened, and deleted exclusively in Admin View.
+   - Student View is strictly read-only: displaying an urgent top banner for active Surplus alerts or active pinned announcements, plus a read-only Mess Announcements feed, with zero create, edit, lock, or delete controls.
+
 ## Project Structure
 
 - `/prototype/messos_functional_mvp.html` — Original single-file wireframe/prototype kept for reference.

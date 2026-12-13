@@ -1,18 +1,22 @@
 "use client";
 
 import { DAYS } from "@/data/seed";
-import { getCurrentMealType } from "@/lib/logic";
 import { useMessStore } from "@/lib/store";
+import { AnnouncementsBanner } from "@/components/student/AnnouncementsBanner";
+import { AnnouncementsSection } from "@/components/student/AnnouncementsSection";
 import { MealCard } from "@/components/student/MealCard";
 import { SuggestionsBoard } from "@/components/student/SuggestionsBoard";
 
 export function StudentView() {
-  const { state, hydrated, todayName, setSelectedDay } = useMessStore();
-  const currentMealType = hydrated ? getCurrentMealType() : null;
+  const { state, hydrated, todayName, currentMealType, setSelectedDay } =
+    useMessStore();
   const dayMeals = state.menu.filter((m) => m.day === state.selectedDay);
 
   return (
     <div className="space-y-6">
+      {/* Strictly View-Only Urgent Surplus & Pinned Announcements Banner */}
+      <AnnouncementsBanner />
+
       <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs">
         <div className="mb-4 flex flex-col gap-2 border-b border-slate-200 pb-3.5 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -66,6 +70,9 @@ export function StudentView() {
           })}
         </div>
       </section>
+
+      {/* Strictly View-Only Mess Announcements Feed */}
+      <AnnouncementsSection />
 
       <SuggestionsBoard />
     </div>

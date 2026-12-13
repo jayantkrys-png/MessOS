@@ -6,14 +6,14 @@ import {
   EmptyState,
   IngredientStatusBadge,
 } from "@/components/ui/Badges";
-import { evaluateIngredients, getMealRatingStats } from "@/lib/logic";
+import { evaluateIngredients, getMealLifetimeStats } from "@/lib/logic";
 import { useMessStore } from "@/lib/store";
-import type { Meal, MealRatingStats } from "@/lib/types";
+import type { LifetimeRatingStats, Meal } from "@/lib/types";
 
 function MealRankList({
   items,
 }: {
-  items: { meal: Meal; stats: MealRatingStats }[];
+  items: { meal: Meal; stats: LifetimeRatingStats }[];
 }) {
   if (items.length === 0) {
     return <EmptyState message="No ratings submitted yet." />;
@@ -62,7 +62,7 @@ export function FeedbackDemandTab() {
   const ratedMeals = state.menu
     .map((meal) => ({
       meal,
-      stats: getMealRatingStats(meal.id, state.feedback),
+      stats: getMealLifetimeStats(meal, state.feedback, state.liveReviews),
     }))
     .filter((x) => x.stats.count > 0 && x.stats.avg !== null);
 
@@ -99,27 +99,28 @@ export function FeedbackDemandTab() {
 
   return (
     <div className="space-y-6">
-      {/* Meal Ratings & Comments */}
+      {/* Meal Ratings & Comments (Driven by Lifetime Rating) */}
       <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs">
         <div className="mb-4 border-b border-slate-200 pb-3.5">
           <h2 className="text-base font-bold text-slate-900 sm:text-lg">
-            Meal Ratings &amp; Student Feedback
+            Lifetime Dish Rankings &amp; Student Feedback
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Top performers, bottom performers, and latest student comments.
+            Best and worst dishes ranked strictly by weighted Lifetime Rating
+            (long-term preference), plus latest student comments.
           </p>
         </div>
 
         <div className="mb-5 grid grid-cols-1 gap-5 md:grid-cols-2">
           <div>
             <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wide text-emerald-700">
-              Highest-Rated Meals
+              Highest-Rated Meals (Lifetime)
             </h3>
             <MealRankList items={highest} />
           </div>
           <div>
             <h3 className="mb-2.5 text-xs font-bold uppercase tracking-wide text-rose-700">
-              Lowest-Rated Meals
+              Lowest-Rated Meals (Lifetime)
             </h3>
             <MealRankList items={lowest} />
           </div>

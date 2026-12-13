@@ -15,6 +15,7 @@ export function MenuBalancerTab() {
   const recommendations = getFlaggedMealsAndRecommendations(
     state.menu,
     state.feedback,
+    state.liveReviews,
     state.suggestions,
     state.inventory,
     state.buyList,
@@ -28,9 +29,10 @@ export function MenuBalancerTab() {
             Smart Menu Balancer (Inventory &amp; Cost-Neutral)
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Flags meals with avg rating &le; 2.8★ or protein &lt; 16g. Swaps
-            must match or stay below the flagged meal&apos;s cost tier and use
-            only In-Stock or Can-Buy ingredients.
+            Flags meals with Lifetime Rating &le; 2.8★ or protein &lt; 16g
+            (ignoring single-day execution dips). Swaps must match or stay
+            below the flagged meal&apos;s cost tier and use only In-Stock or
+            Can-Buy ingredients.
           </p>
         </div>
         <span className="rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">

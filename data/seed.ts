@@ -1,7 +1,10 @@
 import type {
+  Announcement,
   DayName,
   FeedbackEntry,
+  LiveReview,
   Meal,
+  MealScheduleConfig,
   MealType,
   Suggestion,
   SwapItem,
@@ -32,6 +35,15 @@ export const SIMULATED_STUDENTS: string[] = [
   "Student #103",
 ];
 
+export const LIVE_PULSE_TAGS: string[] = [
+  "Hot & Fresh",
+  "Good Portions",
+  "Well Spiced",
+  "Cold Food",
+  "Long Queue",
+  "Low Refills",
+];
+
 export const INITIAL_MENU_DATA: Meal[] = [
   // MONDAY
   {
@@ -46,6 +58,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 68,
     fat: 12,
     costTier: "Low",
+    lifetimeRating: 4.2,
+    lifetimeRatingCount: 78,
   },
   {
     id: "mon-l",
@@ -59,6 +73,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 102,
     fat: 15,
     costTier: "Medium",
+    lifetimeRating: 4.3,
+    lifetimeRatingCount: 94,
   },
   {
     id: "mon-s",
@@ -72,6 +88,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 50,
     fat: 16,
     costTier: "Low",
+    lifetimeRating: 3.9,
+    lifetimeRatingCount: 73,
   },
   {
     id: "mon-d",
@@ -85,6 +103,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 90,
     fat: 11,
     costTier: "Low",
+    lifetimeRating: 2.4,
+    lifetimeRatingCount: 86,
   },
 
   // TUESDAY
@@ -100,6 +120,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 84,
     fat: 18,
     costTier: "Low",
+    lifetimeRating: 4.3,
+    lifetimeRatingCount: 95,
   },
   {
     id: "tue-l",
@@ -113,6 +135,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 100,
     fat: 14,
     costTier: "Medium",
+    lifetimeRating: 4.1,
+    lifetimeRatingCount: 82,
   },
   {
     id: "tue-s",
@@ -126,6 +150,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 52,
     fat: 12,
     costTier: "Low",
+    lifetimeRating: 4.0,
+    lifetimeRatingCount: 90,
   },
   {
     id: "tue-d",
@@ -139,6 +165,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 88,
     fat: 24,
     costTier: "High",
+    lifetimeRating: 4.6,
+    lifetimeRatingCount: 112,
   },
 
   // WEDNESDAY
@@ -154,6 +182,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 58,
     fat: 13,
     costTier: "Medium",
+    lifetimeRating: 4.0,
+    lifetimeRatingCount: 68,
   },
   {
     id: "wed-l",
@@ -167,6 +197,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 96,
     fat: 18,
     costTier: "Low",
+    lifetimeRating: 2.7,
+    lifetimeRatingCount: 72,
   },
   {
     id: "wed-s",
@@ -180,6 +212,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 54,
     fat: 17,
     costTier: "Low",
+    lifetimeRating: 3.8,
+    lifetimeRatingCount: 58,
   },
   {
     id: "wed-d",
@@ -193,6 +227,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 86,
     fat: 22,
     costTier: "High",
+    lifetimeRating: 4.4,
+    lifetimeRatingCount: 96,
   },
 
   // THURSDAY
@@ -208,6 +244,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 70,
     fat: 14,
     costTier: "Low",
+    lifetimeRating: 3.7,
+    lifetimeRatingCount: 60,
   },
   {
     id: "thu-l",
@@ -221,6 +259,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 92,
     fat: 14,
     costTier: "Low",
+    lifetimeRating: 4.1,
+    lifetimeRatingCount: 74,
   },
   {
     id: "thu-s",
@@ -234,6 +274,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 52,
     fat: 9,
     costTier: "Low",
+    lifetimeRating: 3.9,
+    lifetimeRatingCount: 62,
   },
   {
     id: "thu-d",
@@ -247,6 +289,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 88,
     fat: 11,
     costTier: "Low",
+    lifetimeRating: 2.2,
+    lifetimeRatingCount: 94,
   },
 
   // FRIDAY
@@ -262,6 +306,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 66,
     fat: 14,
     costTier: "Low",
+    lifetimeRating: 4.1,
+    lifetimeRatingCount: 71,
   },
   {
     id: "fri-l",
@@ -275,6 +321,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 98,
     fat: 20,
     costTier: "Medium",
+    lifetimeRating: 4.3,
+    lifetimeRatingCount: 91,
   },
   {
     id: "fri-s",
@@ -288,6 +336,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 42,
     fat: 10,
     costTier: "Low",
+    lifetimeRating: 3.8,
+    lifetimeRatingCount: 54,
   },
   {
     id: "fri-d",
@@ -301,6 +351,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 84,
     fat: 22,
     costTier: "High",
+    lifetimeRating: 4.5,
+    lifetimeRatingCount: 105,
   },
 
   // SATURDAY
@@ -316,6 +368,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 88,
     fat: 24,
     costTier: "Medium",
+    lifetimeRating: 4.2,
+    lifetimeRatingCount: 88,
   },
   {
     id: "sat-l",
@@ -329,6 +383,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 94,
     fat: 13,
     costTier: "Low",
+    lifetimeRating: 3.9,
+    lifetimeRatingCount: 65,
   },
   {
     id: "sat-s",
@@ -342,6 +398,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 48,
     fat: 18,
     costTier: "Low",
+    lifetimeRating: 4.0,
+    lifetimeRatingCount: 67,
   },
   {
     id: "sat-d",
@@ -355,6 +413,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 92,
     fat: 14,
     costTier: "Low",
+    lifetimeRating: 3.6,
+    lifetimeRatingCount: 64,
   },
 
   // SUNDAY
@@ -370,6 +430,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 78,
     fat: 22,
     costTier: "High",
+    lifetimeRating: 4.4,
+    lifetimeRatingCount: 98,
   },
   {
     id: "sun-l",
@@ -383,6 +445,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 108,
     fat: 20,
     costTier: "High",
+    lifetimeRating: 4.5,
+    lifetimeRatingCount: 118,
   },
   {
     id: "sun-s",
@@ -396,6 +460,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 50,
     fat: 11,
     costTier: "Low",
+    lifetimeRating: 4.3,
+    lifetimeRatingCount: 108,
   },
   {
     id: "sun-d",
@@ -409,6 +475,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     carbs: 90,
     fat: 13,
     costTier: "Low",
+    lifetimeRating: 4.1,
+    lifetimeRatingCount: 79,
   },
 ];
 
@@ -681,3 +749,117 @@ export const INITIAL_SKIPS: Record<string, string[]> = {
   "mon-d": ["Student #102", "Student #103"],
   "thu-d": ["Student #101", "Student #102"],
 };
+
+/**
+ * Builds 4 realistic Live Meal Pulse reviews for the active current meal
+ * (avg 2.8★) so the contrast between Lifetime Rating and Today's Rating is
+ * immediately visible on launch.
+ */
+export function buildInitialLiveReviews(currentMealId: string): LiveReview[] {
+  return [
+    {
+      id: "lp-seed-1",
+      mealId: currentMealId,
+      student: "Student #102",
+      rating: 4,
+      verdict: "worth-going",
+      tags: ["Good Portions"],
+      comment: "Portions are decent, though the counter line is building up.",
+      createdAtLabel: "18m ago",
+    },
+    {
+      id: "lp-seed-2",
+      mealId: currentMealId,
+      student: "Student #103",
+      rating: 3,
+      verdict: "worth-going",
+      tags: ["Long Queue"],
+      comment: "Taste is okay today, just a 10-minute wait at the serving counter.",
+      createdAtLabel: "12m ago",
+    },
+    {
+      id: "lp-seed-3",
+      mealId: currentMealId,
+      student: "Student #101",
+      rating: 2,
+      verdict: "skip-it",
+      tags: ["Cold Food", "Low Refills"],
+      comment: "Serving tray went lukewarm and refills are running behind.",
+      createdAtLabel: "7m ago",
+    },
+    {
+      id: "lp-seed-4",
+      mealId: currentMealId,
+      student: "Student #102",
+      rating: 2,
+      verdict: "skip-it",
+      tags: ["Cold Food", "Long Queue"],
+      comment: "Usually love this meal, but today's batch feels rushed and cold.",
+      createdAtLabel: "3m ago",
+    },
+  ];
+}
+
+export const INITIAL_MEAL_SCHEDULE_CONFIG: MealScheduleConfig = {
+  Breakfast: {
+    mealType: "Breakfast",
+    startTime: "08:00",
+    cutoffMinutesBefore: 120,
+    manualOverride: "auto",
+  },
+  Lunch: {
+    mealType: "Lunch",
+    startTime: "12:30",
+    cutoffMinutesBefore: 120,
+    manualOverride: "auto",
+  },
+  Snacks: {
+    mealType: "Snacks",
+    startTime: "17:00",
+    cutoffMinutesBefore: 120,
+    manualOverride: "auto",
+  },
+  Dinner: {
+    mealType: "Dinner",
+    startTime: "20:00",
+    cutoffMinutesBefore: 120,
+    manualOverride: "auto",
+  },
+};
+
+export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
+  {
+    id: "ann-1",
+    category: "surplus",
+    title: "Extra Rajma Chawal & Raita at Counter 2",
+    message:
+      "Fresh post-meal batch still hot at Counter 2. Bring your mess ID for extra portions or late pickup.",
+    portionsLeft: "~20 portions",
+    effectiveFor: "Until 10:15 PM",
+    createdAt: "10m ago",
+    status: "active",
+    pinned: false,
+  },
+  {
+    id: "ann-2",
+    category: "timing",
+    title: "Sunday Brunch Timing Update",
+    message:
+      "Sunday Brunch starts at 9:30 AM instead of 8:00 AM due to morning kitchen deep-cleaning.",
+    effectiveFor: "Sunday · Brunch",
+    createdAt: "2h ago",
+    status: "active",
+    pinned: false,
+  },
+  {
+    id: "ann-3",
+    category: "menu",
+    title: "Wednesday Dinner Paneer Update",
+    message:
+      "Wednesday Dinner swapped from Kadhai Paneer to Matar Paneer due to capsicum supply.",
+    effectiveFor: "Wednesday · Dinner",
+    createdAt: "Yesterday",
+    status: "active",
+    pinned: false,
+  },
+];

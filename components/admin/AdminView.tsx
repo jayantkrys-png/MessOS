@@ -3,6 +3,7 @@
 import {
   BarChart3,
   ClipboardList,
+  Megaphone,
   Package,
   SlidersHorizontal,
 } from "lucide-react";
@@ -14,9 +15,11 @@ import {
 } from "@/lib/logic";
 import { useMessStore } from "@/lib/store";
 import type { AdminTab } from "@/lib/types";
+import { AnnouncementsTab } from "@/components/admin/AnnouncementsTab";
 import { FeedbackDemandTab } from "@/components/admin/FeedbackDemandTab";
 import { HeadcountTab } from "@/components/admin/HeadcountTab";
 import { InventoryTab } from "@/components/admin/InventoryTab";
+import { KitchenPulseCard } from "@/components/admin/KitchenPulseCard";
 import { MenuBalancerTab } from "@/components/admin/MenuBalancerTab";
 
 const ADMIN_TABS: {
@@ -24,7 +27,8 @@ const ADMIN_TABS: {
   label: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { id: "headcount", label: "Headcount Forecast", icon: BarChart3 },
+  { id: "headcount", label: "Headcount & Cutoffs", icon: BarChart3 },
+  { id: "announcements", label: "Announcements & Surplus", icon: Megaphone },
   { id: "inventory", label: "Inventory & Buy List", icon: Package },
   { id: "feedback", label: "Feedback & Requests", icon: ClipboardList },
   { id: "balancer", label: "Smart Menu Balancer", icon: SlidersHorizontal },
@@ -46,6 +50,7 @@ export function AdminView() {
   const flaggedCount = getFlaggedMealsAndRecommendations(
     state.menu,
     state.feedback,
+    state.liveReviews,
     state.suggestions,
     state.inventory,
     state.buyList,
@@ -58,6 +63,10 @@ export function AdminView() {
   ).length;
   const excludedRequestsCount =
     state.suggestions.length - feasibleRequestsCount;
+
+  const activeSurplusCount = state.announcements.filter(
+    (a) => a.category === "surplus" && a.status === "active",
+  ).length;
 
   return (
     <div className="space-y-5">
@@ -110,10 +119,13 @@ export function AdminView() {
             {flaggedCount}
           </div>
           <div className="mt-0.5 text-xs text-slate-500">
-            Rating &le; 2.8★ or Protein &lt; 16g
+            Lifetime &le; 2.8★ or Protein &lt; 16g
           </div>
         </div>
       </div>
+
+      {/* Mid-Meal Kitchen Pulse Card (Today vs Lifetime) */}
+      <KitchenPulseCard />
 
       {/* Admin Sub-Navigation */}
       <nav
@@ -135,6 +147,17 @@ export function AdminView() {
             >
               <Icon className="h-3.5 w-3.5" />
               {label}
+              {id === "announcements" && activeSurplusCount > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                    active
+                      ? "bg-emerald-400 text-slate-950"
+                      : "bg-emerald-100 text-emerald-800"
+                  }`}
+                >
+                  {activeSurplusCount} live
+                </span>
+              )}
             </button>
           );
         })}
@@ -142,6 +165,7 @@ export function AdminView() {
 
       {/* Active Admin Panel */}
       {state.adminTab === "headcount" && <HeadcountTab />}
+      {state.adminTab === "announcements" && <AnnouncementsTab />}
       {state.adminTab === "inventory" && <InventoryTab />}
       {state.adminTab === "feedback" && <FeedbackDemandTab />}
       {state.adminTab === "balancer" && <MenuBalancerTab />}
