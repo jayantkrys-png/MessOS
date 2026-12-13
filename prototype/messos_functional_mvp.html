@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MessOS — Functional MVP</title>
+  <style>
+    /* =====================================================================
+     * BASE WIREFRAME DESIGN SYSTEM (Zero External Dependencies)
+     * ===================================================================== */
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --border: #e2e5ea;
+      --border-strong: #c8cdd6;
+      --text: #111827;
+      --text-muted: #5b6472;
+      --accent: #18181b;
+      --accent-hover: #2f333b;
+
+      --green-bg: #ecfdf5;
+      --green-text: #065f46;
+      --green-border: #a7f3d0;
+
+      --blue-bg: #eff6ff;
+      --blue-text: #1d4ed8;
+      --blue-border: #bfdbfe;
+
+      --amber-bg: #fffbeb;
+      --amber-text: #92400e;
+      --amber-border: #fde68a;
+
+      --red-bg: #fef2f2;
+      --red-text: #991b1b;
+      --red-border: #fecaca;
+
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    /* =====================================================================
+     * LAYOUT & TOP BAR
+     * ===================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .select-input, .text-input {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .select-input:focus, .text-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .btn-danger {
+      background: var(--red-bg);
+      color: var(--red-text);
+      border-color: var(--red-border);
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .btn-success {
+      background: var(--green-bg);
+      color: var(--green-text);
+      border-color: var(--green-border);
+    }
+
+    .btn-success:hover {
+      background: #d1fae5;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* =====================================================================
+     * CARDS, GRIDS & BADGES
+     * ===================================================================== */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 720px) {
+      .grid-2, .grid-4 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .day-pill {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .day-pill.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .badge-green { background: var(--green-bg); color: var(--green-text); border-color: var(--green-border); }
+    .badge-blue  { background: var(--blue-bg);  color: var(--blue-text);  border-color: var(--blue-border); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); border-color: var(--amber-border); }
+    .badge-red   { background: var(--red-bg);   color: var(--red-text);   border-color: var(--red-border); }
+
+    /* =====================================================================
+     * MEAL CARDS (STUDENT VIEW)
+     * ===================================================================== */
+    .meal-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+
+    .meal-card.is-current {
+      border: 2px solid var(--accent);
+      background: #fcfcfd;
+    }
+
+    .meal-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .meal-name {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .meal-time {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .dish-list {
+      font-size: 13px;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+
+    .macro-bar {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .macro-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      text-align: center;
+      background: var(--surface);
+    }
+
+    .macro-val {
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .macro-lbl {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .rsvp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .rsvp-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .rating-box {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .stars-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .star-group {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .star-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: #9ca3af;
+      border-radius: 4px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .star-btn.filled {
+      background: var(--amber-bg);
+      color: #d97706;
+      border-color: var(--amber-border);
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 6px;
+    }
+
+    .comment-form .text-input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* =====================================================================
+     * SUGGESTIONS & ADMIN SUB-TABS
+     * ===================================================================== */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .subtab-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .subtab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-row {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: var(--surface-alt);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .item-row.excluded {
+      background: #fff8f8;
+      border-color: var(--red-border);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .inv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .inv-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .form-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .form-inline .text-input {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 18px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+     * TOAST NOTIFICATION
+     * ===================================================================== */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div>
+          <div class="brand-title">MessOS (Functional MVP)</div>
+          <div class="brand-sub">Hostel Base: 120 Students • Opt-Out Demand &amp; Inventory Loop</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="segmented" role="tablist" aria-label="View Switcher">
+          <button class="seg-btn" data-action="set-role" data-role="student">Student View</button>
+          <button class="seg-btn" data-action="set-role" data-role="admin">Admin View</button>
+        </div>
+
+        <select id="student-switcher" class="select-input" aria-label="Simulated Student">
+          <option value="Student #101">Student #101</option>
+          <option value="Student #102">Student #102</option>
+          <option value="Student #103">Student #103</option>
+        </select>
+
+        <button class="btn btn-sm" data-action="reset-demo">Reset Demo</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN APP ROOT -->
+  <main id="app-root" class="container"></main>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* =======================================================================
+     * 1. STRUCTURED SEED DATA (Easy to swap with real hostel menu & macros)
+     * ======================================================================= */
+    const HOSTEL_BASE_STRENGTH = 120;
+    const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const MEAL_TYPES = ["Breakfast", "Lunch", "Snacks", "Dinner"];
+
+    const INITIAL_MENU_DATA = [
+      // MONDAY
+      { id: "mon-b", day: "Monday", mealType: "Breakfast", time: "7:30 – 9:30 AM", cutoff: "6:00 AM", items: ["Poha", "Boiled Eggs / Sprouts", "Milk", "Tea"], kcal: "~480–540 kcal", protein: 17, carbs: 68, fat: 12, costTier: "Low" },
+      { id: "mon-l", day: "Monday", mealType: "Lunch", time: "12:30 – 2:30 PM", cutoff: "10:30 AM", items: ["Rajma Masala", "Jeera Rice", "Roti", "Curd", "Onion Salad"], kcal: "~650–740 kcal", protein: 21, carbs: 102, fat: 15, costTier: "Medium" },
+      { id: "mon-s", day: "Monday", mealType: "Snacks", time: "5:00 – 6:15 PM", cutoff: "3:30 PM", items: ["Aloo Samosa (2 pcs)", "Mint Chutney", "Tea"], kcal: "~360–420 kcal", protein: 7, carbs: 50, fat: 16, costTier: "Low" },
+      { id: "mon-d", day: "Monday", mealType: "Dinner", time: "7:45 – 9:45 PM", cutoff: "5:45 PM", items: ["Lauki Sabzi", "Yellow Dal", "Roti", "Steamed Rice"], kcal: "~540–610 kcal", protein: 13, carbs: 90, fat: 11, costTier: "Low" },
+
+      // TUESDAY
+      { id: "tue-b", day: "Tuesday", mealType: "Breakfast", time: "7:30 – 9:30 AM", cutoff: "6:00 AM", items: ["Aloo Paratha (2 pcs)", "Curd", "Pickle", "Tea"], kcal: "~560–640 kcal", protein: 14, carbs: 84, fat: 18, costTier: "Low" },
+      { id: "tue-l", day: "Tuesday", mealType: "Lunch", time: "12:30 – 2:30 PM", cutoff: "10:30 AM", items: ["Chole Masala", "Steamed Rice", "Roti", "Green Salad"], kcal: "~640–720 kcal", protein: 19, carbs: 100, fat: 14, costTier: "Medium" },
+      { id: "tue-s", day: "Tuesday", mealType: "Snacks", time: "5:00 – 6:15 PM", cutoff: "3:30 PM", items: ["Veg Maggi", "Tea"], kcal: "~340–400 kcal", protein: 8, carbs: 52, fat: 12, costTier: "Low" },
+      { id: "tue-d", day: "Tuesday", mealType: "Dinner", time: "7:45 – 9:45 PM", cutoff: "5:45 PM", items: ["Kadhai Paneer", "Dal Tadka", "Roti", "Rice"], kcal: "~700–790 kcal", protein: 25, carbs: 88, fat: 24, costTier: "High" },
+
+      // WEDNESDAY
+      { id: "wed-b", day: "Wednesday", mealType: "Breakfast", time: "7:30 – 9:30 AM", cutoff: "6:00 AM", items: ["Oats Porridge", "Boiled Eggs (2)", "Milk"], kcal: "~460–520 kcal", protein: 21, carbs: 58, fat: 13, costTier: "Medium" },
+      { id: "wed-l", day: "Wednesday", mealType: "Lunch", time: "12:30 – 2:30 PM", cutoff: "10:30 AM", items: ["Kadhi Pakora", "Aloo Jeera", "Rice", "Roti"], kcal: "~620–700 kcal", protein: 15, carbs: 96, fat: 18, costTier: "Low" },
+      { id: "wed-s", day: "Wednesday", mealType: "Snacks", time: "5:00 – 6:15 PM", cutoff: "3:30 PM", items: ["Bread Pakora", "Ketchup", "Tea"], kcal: "~380–450 kcal", protein: 9, carbs: 54, fat: 17, costTier: "Low" },
+      { id: "wed-d", day: "Wednesday", mealType: "Dinner", time: "7:45 – 9:45 PM", cutoff: "5:45 PM", items: ["Egg Curry / Palak Paneer", "Dal", "Roti", "Rice"], kcal: "~690–780 kcal", protein: 26, carbs: 86, fat: 22, costTier: "High" },
+
+      // THURSDAY
+      { id: "thu-b", day: "Thursday", mealType: "Breakfast", time: "7:30 – 9:30 AM", cutoff: "6:00 AM", items: ["Upma", "Peanuts", "Milk", "Tea"], kcal: "~470–530 kcal", protein: 13, carbs: 70, fat: 14, costTier: "Low" },
+      { id: "thu-l", day: "Thursday", mealType: "Lunch", time: "12:30 – 2:30 PM", cutoff: "10:30 AM", items: ["Soya Chunks Curry", "Dal", "Rice", "Roti"], kcal: "~640–720 kcal", protein: 26, carbs: 92, fat: 14, costTier: "Low" },
+      { id: "thu-s", day: "Thursday", mealType: "Snacks", time: "5:00 – 6:15 PM", cutoff: "3:30 PM", items: ["Bhel Puri", "Peanuts", "Tea"], kcal: "~310–370 kcal", protein: 8, carbs: 52, fat: 9, costTier: "Low" },
+      { id: "thu-d", day: "Thursday", mealType: "Dinner", time: "7:45 – 9:45 PM", cutoff: "5:45 PM", items: ["Tinda Sabzi", "Arhar Dal", "Roti", "Rice"], kcal: "~530–600 kcal", protein: 13, carbs: 88, fat: 11, costTier: "Low" },
+
+      // FRIDAY
+      { id: "fri-b", day: "Friday", mealType: "Breakfast", time: "7:30 – 9:30 AM", cutoff: "6:00 AM", items: ["Poha", "Peanuts", "Boiled Eggs", "Tea"], kcal: "~490–550 kcal", protein: 18, carbs: 66, fat: 14, costTier: "Low" },
+      { id: "fri-l", day: "Friday", mealType: "Lunch", time: "12:30 – 2:30 PM", cutoff: "10:30 AM", items: ["Dal Makhani", "Aloo Tamatar", "Jeera Rice", "Roti"], kcal: "~680–760 kcal", protein: 19, carbs: 98, fat: 20, costTier: "Medium" },
+      { id: "fri-s", day: "Friday", mealType: "Snacks", time: "5:00 – 6:15 PM", cutoff: "3:30 PM", items: ["Roasted Chana & Peanuts", "Tea"], kcal: "~300–360 kcal", protein: 13, carbs: 42, fat: 10, costTier: "Low" },
+      { id: "fri-d", day: "Friday", mealType: "Dinner", time: "7:45 – 9:45 PM", cutoff: "5:45 PM", items: ["Palak Paneer", "Dal", "Roti", "Rice"], kcal: "~670–750 kcal", protein: 24, carbs: 84, fat: 22, costTier: "High" },
+
+      // SATURDAY
+      { id: "sat-b", day: "Saturday", mealType: "Breakfast", time: "8:00 – 10:00 AM", cutoff: "6:30 AM", items: ["Chole Puri", "Pickle", "Tea"], kcal: "~620–710 kcal", protein: 15, carbs: 88, fat: 24, costTier: "Medium" },
+      { id: "sat-l", day: "Saturday", mealType: "Lunch", time: "12:30 – 2:30 PM", cutoff: "10:30 AM", items: ["Dal Khichdi", "Aloo Chokha", "Curd", "Papad"], kcal: "~580–660 kcal", protein: 16, carbs: 94, fat: 13, costTier: "Low" },
+      { id: "sat-s", day: "Saturday", mealType: "Snacks", time: "5:00 – 6:15 PM", cutoff: "3:30 PM", items: ["Onion Pakora", "Chutney", "Tea"], kcal: "~370–430 kcal", protein: 8, carbs: 48, fat: 18, costTier: "Low" },
+      { id: "sat-d", day: "Saturday", mealType: "Dinner", time: "7:45 – 9:45 PM", cutoff: "5:45 PM", items: ["Aloo Matar", "Yellow Dal", "Roti", "Rice"], kcal: "~580–650 kcal", protein: 15, carbs: 92, fat: 14, costTier: "Low" },
+
+      // SUNDAY
+      { id: "sun-b", day: "Sunday", mealType: "Breakfast", time: "8:30 – 10:30 AM", cutoff: "7:00 AM", items: ["Paneer Paratha", "Curd", "Milk", "Tea"], kcal: "~610–690 kcal", protein: 22, carbs: 78, fat: 22, costTier: "High" },
+      { id: "sun-l", day: "Sunday", mealType: "Lunch", time: "1:00 – 3:00 PM", cutoff: "11:00 AM", items: ["Veg Biryani", "Soya Gravy", "Raita", "Salad"], kcal: "~720–810 kcal", protein: 22, carbs: 108, fat: 20, costTier: "High" },
+      { id: "sun-s", day: "Sunday", mealType: "Snacks", time: "5:00 – 6:15 PM", cutoff: "3:30 PM", items: ["Veg Sandwich", "Tea"], kcal: "~330–390 kcal", protein: 9, carbs: 50, fat: 11, costTier: "Low" },
+      { id: "sun-d", day: "Sunday", mealType: "Dinner", time: "7:45 – 9:45 PM", cutoff: "5:45 PM", items: ["Dal Tadka", "Aloo Palak", "Roti", "Rice"], kcal: "~570–640 kcal", protein: 16, carbs: 90, fat: 13, costTier: "Low" }
+    ];
+
+    const INITIAL_INVENTORY = [
+      "Rice", "Wheat Flour", "Dal", "Potatoes", "Onions", "Tomatoes",
+      "Milk", "Paneer", "Soya Chunks", "Eggs", "Poha", "Chickpeas",
+      "Curd", "Oats", "Peanuts", "Spinach"
+    ];
+
+    const INITIAL_BUY_LIST = [
+      "Sprouts", "Mushroom", "Sweet Corn", "Rajma", "Besan",
+      "Cheese", "Semolina", "Banana"
+    ];
+
+    const SWAP_CATALOG = [
+      { id: "sw-1", title: "Besan Chilla + Sprouts Chaat", mealType: "Breakfast", costTier: "Low", items: ["Besan Chilla", "Sprouts Chaat", "Milk"], kcal: "~500–560 kcal", protein: 21, carbs: 64, fat: 12, ingredients: ["Besan", "Sprouts", "Milk"] },
+      { id: "sw-2", title: "Oats & Milk with Banana", mealType: "Breakfast", costTier: "Low", items: ["Oats Porridge", "Banana", "Milk", "Peanuts"], kcal: "~490–550 kcal", protein: 18, carbs: 72, fat: 13, ingredients: ["Oats", "Milk", "Banana", "Peanuts"] },
+      { id: "sw-3", title: "Egg Bhurji + Roti", mealType: "Breakfast", costTier: "Medium", items: ["Egg Bhurji", "Roti", "Milk"], kcal: "~540–610 kcal", protein: 24, carbs: 58, fat: 18, ingredients: ["Eggs", "Wheat Flour", "Onions", "Tomatoes"] },
+      { id: "sw-4", title: "Soya Chunks Pulao + Curd", mealType: "Lunch", costTier: "Low", items: ["Soya Chunks Pulao", "Curd", "Onion Salad"], kcal: "~620–690 kcal", protein: 25, carbs: 88, fat: 13, ingredients: ["Soya Chunks", "Rice", "Curd", "Onions"] },
+      { id: "sw-5", title: "Chickpea & Spinach Curry + Rice", mealType: "Lunch", costTier: "Low", items: ["Chana Palak", "Steamed Rice", "Roti"], kcal: "~610–680 kcal", protein: 20, carbs: 94, fat: 12, ingredients: ["Chickpeas", "Spinach", "Rice", "Wheat Flour"] },
+      { id: "sw-6", title: "Sprouts & Sweet Corn Chaat", mealType: "Snacks", costTier: "Low", items: ["Sprouts & Sweet Corn Chaat", "Peanuts", "Tea"], kcal: "~330–390 kcal", protein: 16, carbs: 46, fat: 9, ingredients: ["Sprouts", "Sweet Corn", "Peanuts", "Onions"] },
+      { id: "sw-7", title: "Boiled Egg & Peanut Chaat", mealType: "Snacks", costTier: "Low", items: ["Boiled Eggs (2)", "Roasted Peanuts", "Tea"], kcal: "~340–400 kcal", protein: 19, carbs: 24, fat: 16, ingredients: ["Eggs", "Peanuts", "Onions"] },
+      { id: "sw-8", title: "Soya Keema + Dal + Roti", mealType: "Dinner", costTier: "Low", items: ["Soya Keema Curry", "Yellow Dal", "Roti", "Rice"], kcal: "~620–700 kcal", protein: 27, carbs: 86, fat: 14, ingredients: ["Soya Chunks", "Dal", "Wheat Flour", "Rice"] },
+      { id: "sw-9", title: "Egg Curry + Dal + Roti", mealType: "Dinner", costTier: "Medium", items: ["Egg Curry", "Dal Tadka", "Roti", "Rice"], kcal: "~660–740 kcal", protein: 26, carbs: 84, fat: 19, ingredients: ["Eggs", "Dal", "Onions", "Tomatoes"] },
+      { id: "sw-10", title: "Mushroom & Spinach Curry + Dal", mealType: "Dinner", costTier: "Medium", items: ["Mushroom Palak", "Dal", "Roti", "Rice"], kcal: "~600–670 kcal", protein: 19, carbs: 86, fat: 14, ingredients: ["Mushroom", "Spinach", "Dal", "Wheat Flour"] },
+      { id: "sw-11", title: "Paneer Bhurji + Dal + Roti", mealType: "Dinner", costTier: "High", items: ["Paneer Bhurji", "Dal", "Roti", "Rice"], kcal: "~700–780 kcal", protein: 28, carbs: 82, fat: 24, ingredients: ["Paneer", "Onions", "Tomatoes", "Dal"] }
+    ];
+
+    const INITIAL_SUGGESTIONS = [
+      { id: "sug-1", dishName: "Soya Chunks Pulao", mealType: "Dinner", costTier: "Low", ingredients: ["Soya Chunks", "Rice", "Onions"], upvoters: ["Student #101", "Student #102", "Student #103"], approved: false },
+      { id: "sug-2", dishName: "Sweet Corn & Sprouts Chaat", mealType: "Snacks", costTier: "Low", ingredients: ["Sweet Corn", "Sprouts", "Onions"], upvoters: ["Student #101", "Student #102"], approved: true },
+      { id: "sug-3", dishName: "Egg Bhurji", mealType: "Breakfast", costTier: "Medium", ingredients: ["Eggs", "Onions", "Tomatoes"], upvoters: ["Student #102", "Student #103"], approved: false },
+      { id: "sug-4", dishName: "Avocado Toast", mealType: "Breakfast", costTier: "High", ingredients: ["Avocado", "Bread"], upvoters: ["Student #101", "Student #102"], approved: false },
+      { id: "sug-5", dishName: "Grilled Salmon", mealType: "Dinner", costTier: "High", ingredients: ["Salmon", "Lemon"], upvoters: ["Student #103"], approved: false }
+    ];
+
+    const INITIAL_FEEDBACK = [
+      { id: "fb-1", mealId: "mon-l", student: "Student #101", rating: 5, comment: "Rajma rice was super fresh today." },
+      { id: "fb-2", mealId: "mon-l", student: "Student #102", rating: 4, comment: "Good portion size and taste." },
+      { id: "fb-3", mealId: "mon-d", student: "Student #101", rating: 2, comment: "Lauki was watery; most people skipped." },
+      { id: "fb-4", mealId: "mon-d", student: "Student #103", rating: 2, comment: "Needs a better protein option for dinner." },
+      { id: "fb-5", mealId: "thu-d", student: "Student #102", rating: 2, comment: "Tinda sabzi is very unpopular." },
+      { id: "fb-6", mealId: "tue-d", student: "Student #103", rating: 5, comment: "Kadhai paneer was great!" },
+      { id: "fb-7", mealId: "mon-s", student: "Student #102", rating: 3, comment: "Samosa was a bit cold." }
+    ];
+
+    /* =======================================================================
+     * 2. SAFE STORAGE LAYER (try/catch + In-Memory Fallback for Sandboxes)
+     * ======================================================================= */
+    const STORAGE_KEY = "messos_functional_mvp_v3";
+    let memoryFallback = null;
+
+    function getTodayName() {
+      const idx = new Date().getDay(); // 0=Sun..6=Sat
+      return DAYS[idx === 0 ? 6 : idx - 1];
+    }
+
+    function getCurrentMealType() {
+      const hr = new Date().getHours();
+      if (hr < 10) return "Breakfast";
+      if (hr < 15) return "Lunch";
+      if (hr < 19) return "Snacks";
+      return "Dinner";
+    }
+
+    function createDefaultState() {
+      const today = getTodayName();
+      return {
+        role: "student", // "student" | "admin"
+        adminTab: "headcount", // "headcount" | "inventory" | "feedback" | "balancer"
+        currentStudent: "Student #101",
+        selectedDay: today,
+        adminDay: today,
+        menu: JSON.parse(JSON.stringify(INITIAL_MENU_DATA)),
+        inventory: [...INITIAL_INVENTORY],
+        buyList: [...INITIAL_BUY_LIST],
+        // skips: { [mealId]: ["Student #101", ...] }
+        skips: {
+          "mon-d": ["Student #102", "Student #103"],
+          "thu-d": ["Student #101", "Student #102"]
+        },
+        feedback: JSON.parse(JSON.stringify(INITIAL_FEEDBACK)),
+        suggestions: JSON.parse(JSON.stringify(INITIAL_SUGGESTIONS)),
+        draftRatings: {} // { [mealId]: 1..5 }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.menu) && Array.isArray(parsed.inventory)) {
+            return parsed;
+          }
+        }
+      } catch (err) {
+        if (memoryFallback) return memoryFallback;
+      }
+      const fresh = createDefaultState();
+      memoryFallback = fresh;
+      return fresh;
+    }
+
+    function saveState() {
+      memoryFallback = state;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        // Silently fall back to in-memory storage in sandboxed iframes
+      }
+    }
+
+    let state = loadState();
+
+    /* =======================================================================
+     * 3. PURE HELPERS & INVENTORY CONSTRAINT LOGIC
+     * ======================================================================= */
+    function escapeHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function norm(str) {
+      return String(str || "").trim().toLowerCase();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function getIngredientStatus(name) {
+      const target = norm(name);
+      if (state.inventory.some((i) => norm(i) === target)) return "in-stock";
+      if (state.buyList.some((i) => norm(i) === target)) return "buy-list";
+      return "missing";
+    }
+
+    function evaluateIngredients(ingredients) {
+      const list = Array.isArray(ingredients) ? ingredients : [];
+      const details = list.map((name) => ({ name, status: getIngredientStatus(name) }));
+      const missing = details.filter((d) => d.status === "missing").map((d) => d.name);
+      return {
+        isFeasible: list.length > 0 && missing.length === 0,
+        details,
+        missing
+      };
+    }
+
+    function getMealRatingStats(mealId) {
+      const entries = state.feedback.filter((f) => f.mealId === mealId);
+      if (entries.length === 0) return { avg: null, count: 0 };
+      const sum = entries.reduce((acc, f) => acc + f.rating, 0);
+      return { avg: sum / entries.length, count: entries.length };
+    }
+
+    function getCostBadgeClass(tier) {
+      if (tier === "High") return "badge-red";
+      if (tier === "Medium") return "badge-amber";
+      return "badge-green";
+    }
+
+    function inferCostTier(dishName) {
+      const d = norm(dishName);
+      if (d.includes("paneer") || d.includes("chicken") || d.includes("salmon") || d.includes("avocado") || d.includes("biryani")) {
+        return "High";
+      }
+      if (d.includes("egg") || d.includes("mushroom") || d.includes("cheese") || d.includes("rajma") || d.includes("dosa")) {
+        return "Medium";
+      }
+      return "Low";
+    }
+
+    function getMealHeadcount(mealId) {
+      const skippedStudents = state.skips[mealId] || [];
+      const skipping = skippedStudents.length;
+      const eating = Math.max(0, HOSTEL_BASE_STRENGTH - skipping);
+      const pct = Math.round((eating / HOSTEL_BASE_STRENGTH) * 100);
+      return { eating, skipping, pct, skippedStudents };
+    }
+
+    /* =======================================================================
+     * 4. RENDERING: HEADER & VIEWS
+     * ======================================================================= */
+    function renderTopBar() {
+      document.querySelectorAll('[data-action="set-role"]').forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.role === state.role);
+      });
+      const switcher = document.getElementById("student-switcher");
+      switcher.value = state.currentStudent;
+    }
+
+    function renderStudentView() {
+      const today = getTodayName();
+      const currentMealType = getCurrentMealType();
+      const dayMeals = state.menu.filter((m) => m.day === state.selectedDay);
+
+      const dayPillsHtml = DAYS.map((day) => {
+        const isActive = day === state.selectedDay;
+        const label = day.slice(0, 3) + (day === today ? " (Today)" : "");
+        return `<button class="day-pill ${isActive ? "active" : ""}" data-action="select-student-day" data-day="${escapeHtml(day)}">${escapeHtml(label)}</button>`;
+      }).join("");
+
+      const mealCardsHtml = dayMeals.map((meal) => {
+        const isCurrent = meal.day === today && meal.mealType === currentMealType;
+        const skips = state.skips[meal.id] || [];
+        const isSkipping = skips.includes(state.currentStudent);
+        const stats = getMealRatingStats(meal.id);
+        const draftStar = state.draftRatings[meal.id] || 0;
+
+        const starsHtml = [1, 2, 3, 4, 5].map((n) => `
+          <button type="button" class="star-btn ${n <= draftStar ? "filled" : ""}" data-action="pick-star" data-meal-id="${escapeHtml(meal.id)}" data-star="${n}" aria-label="Rate ${n} stars">★</button>
+        `).join("");
+
+        return `
+          <article class="meal-card ${isCurrent ? "is-current" : ""}">
+            <div class="meal-top">
+              <div>
+                <div class="meal-name">
+                  ${escapeHtml(meal.mealType)}
+                  ${isCurrent ? `<span class="badge badge-blue" style="margin-left:6px;">Current / Upcoming</span>` : ""}
+                </div>
+                <div class="meal-time">${escapeHtml(meal.time)}</div>
+              </div>
+              <span class="badge ${getCostBadgeClass(meal.costTier)}">${escapeHtml(meal.costTier)} Cost</span>
+            </div>
+
+            <div class="dish-list">
+              ${meal.items.map((item) => escapeHtml(item)).join(" • ")}
+            </div>
+
+            <div class="macro-bar">
+              <div class="macro-box">
+                <div class="macro-val">${escapeHtml(meal.kcal.replace(" kcal", ""))}</div>
+                <div class="macro-lbl">kcal</div>
+              </div>
+              <div class="macro-box">
+                <div class="macro-val">${meal.protein}g</div>
+                <div class="macro-lbl">Protein</div>
+              </div>
+              <div class="macro-box">
+                <div class="macro-val">${meal.carbs}g</div>
+                <div class="macro-lbl">Carbs</div>
+              </div>
+              <div class="macro-box">
+                <div class="macro-val">${meal.fat}g</div>
+                <div class="macro-lbl">Fat</div>
+              </div>
+            </div>
+
+            <div class="rsvp-row">
+              <div class="rsvp-meta">
+                Opt-out cutoff: <strong>${escapeHtml(meal.cutoff)}</strong><br />
+                Status: <strong>${isSkipping ? "Skipping" : "Eating (Default)"}</strong>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm ${isSkipping ? "btn-danger" : "btn-success"}"
+                data-action="toggle-rsvp"
+                data-meal-id="${escapeHtml(meal.id)}"
+              >
+                ${isSkipping ? "✕ Skipping (Tap to Eat)" : "✓ Eating (Tap to Skip)"}
+              </button>
+            </div>
+
+            <div class="rating-box">
+              <div class="stars-row">
+                <div class="star-group">${starsHtml}</div>
+                <span class="badge">
+                  ${stats.avg !== null ? `★ ${stats.avg.toFixed(1)} (${stats.count})` : "No ratings yet"}
+                </span>
+              </div>
+              <form class="comment-form" data-form="meal-feedback" data-meal-id="${escapeHtml(meal.id)}">
+                <input type="text" name="comment" class="text-input" placeholder="Optional short feedback..." />
+                <button type="submit" class="btn btn-sm btn-primary">Rate</button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      const sortedSuggestions = [...state.suggestions].sort((a, b) => b.upvoters.length - a.upvoters.length);
+      const suggestionsHtml = sortedSuggestions.map((sug) => {
+        const hasUpvoted = sug.upvoters.includes(state.currentStudent);
+        const evalRes = evaluateIngredients(sug.ingredients);
+        let statusBadge = `<span class="badge badge-red">Not Procurable</span>`;
+        if (sug.approved && evalRes.isFeasible) {
+          statusBadge = `<span class="badge badge-blue">Approved</span>`;
+        } else if (evalRes.isFeasible) {
+          statusBadge = `<span class="badge badge-green">Feasible</span>`;
+        }
+
+        return `
+          <div class="item-row">
+            <div>
+              <div style="font-weight:700; font-size:14px;">
+                ${escapeHtml(sug.dishName)}
+                ${statusBadge}
+              </div>
+              <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">
+                ${escapeHtml(sug.mealType)} • Key Ingredients: ${escapeHtml(sug.ingredients.join(", "))}
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn btn-sm ${hasUpvoted ? "btn-primary" : ""}"
+              data-action="toggle-upvote"
+              data-sug-id="${escapeHtml(sug.id)}"
+            >
+              ▲ ${sug.upvoters.length}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Weekly Mess Menu &amp; Opt-Out RSVP</h2>
+              <p class="section-desc">Viewing as <strong>${escapeHtml(state.currentStudent)}</strong>. You are marked Eating by default—tap Skip before cutoff if you won't attend.</p>
+            </div>
+          </div>
+          <div class="pill-row" style="margin-bottom:16px;">${dayPillsHtml}</div>
+          <div class="grid-2">${mealCardsHtml}</div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Student Dish Suggestions</h2>
+              <p class="section-desc">Suggest new dishes with key ingredients or upvote existing requests. Requests are automatically checked against mess inventory.</p>
+            </div>
+          </div>
+
+          <form class="form-inline" data-form="add-suggestion">
+            <input type="text" name="dishName" class="text-input" placeholder="Dish name (e.g., Paneer Bhurji)" required />
+            <select name="mealType" class="select-input">
+              ${MEAL_TYPES.map((mt) => `<option value="${mt}">${mt}</option>`).join("")}
+            </select>
+            <input type="text" name="ingredients" class="text-input" placeholder="Key ingredients, comma-separated (e.g., Paneer, Onions)" required />
+            <button type="submit" class="btn btn-primary">+ Suggest Dish</button>
+          </form>
+
+          <div class="list-stack">${suggestionsHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderAdminView() {
+      const tabs = [
+        { id: "headcount", label: "Headcount Forecast" },
+        { id: "inventory", label: "Inventory & Buy List" },
+        { id: "feedback", label: "Feedback & Requests" },
+        { id: "balancer", label: "Smart Menu Balancer" }
+      ];
+
+      const subtabsHtml = tabs.map((t) => `
+        <button class="subtab-btn ${state.adminTab === t.id ? "active" : ""}" data-action="set-admin-tab" data-tab="${t.id}">
+          ${escapeHtml(t.label)}
+        </button>
+      `).join("");
+
+      let contentHtml = "";
+      if (state.adminTab === "headcount") contentHtml = renderAdminHeadcount();
+      else if (state.adminTab === "inventory") contentHtml = renderAdminInventory();
+      else if (state.adminTab === "feedback") contentHtml = renderAdminFeedbackAndRequests();
+      else if (state.adminTab === "balancer") contentHtml = renderAdminBalancer();
+
+      return `
+        <nav class="subtabs" aria-label="Admin Sections">${subtabsHtml}</nav>
+        ${contentHtml}
+      `;
+    }
+
+    function renderAdminHeadcount() {
+      const dayPills = DAYS.map((day) => `
+        <button class="day-pill ${day === state.adminDay ? "active" : ""}" data-action="select-admin-day" data-day="${escapeHtml(day)}">
+          ${escapeHtml(day.slice(0, 3))}
+        </button>
+      `).join("");
+
+      const meals = state.menu.filter((m) => m.day === state.adminDay);
+      const cardsHtml = meals.map((meal) => {
+        const hc = getMealHeadcount(meal.id);
+        return `
+          <div class="meal-card">
+            <div class="meal-top">
+              <div>
+                <div class="meal-name">${escapeHtml(meal.mealType)}</div>
+                <div class="meal-time">Cutoff: ${escapeHtml(meal.cutoff)}</div>
+              </div>
+              <span class="badge ${hc.pct >= 95 ? "badge-green" : "badge-amber"}">${hc.pct}% Attending</span>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
+                <span>Eating: ${hc.eating}</span>
+                <span style="color:var(--red-text);">Skipping: ${hc.skipping}</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" style="width:${hc.pct}%;"></div>
+              </div>
+              <div style="font-size:12px; color:var(--text-muted);">
+                Est. Plates to Prep: <strong>${hc.eating}</strong> / ${HOSTEL_BASE_STRENGTH}
+              </div>
+            </div>
+
+            <div style="font-size:11px; color:var(--text-muted); border-top:1px dashed var(--border); padding-top:8px;">
+              ${hc.skippedStudents.length > 0
+                ? `Skipped by: ${escapeHtml(hc.skippedStudents.join(", "))}`
+                : "No opt-outs recorded yet."}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Live Headcount Forecast — ${escapeHtml(state.adminDay)}</h2>
+              <p class="section-desc">Updates immediately when any simulated student toggles Skipping in Student View.</p>
+            </div>
+          </div>
+          <div class="pill-row" style="margin-bottom:16px;">${dayPills}</div>
+          <div class="grid-4">${cardsHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderAdminInventory() {
+      const inStockHtml = state.inventory.length
+        ? state.inventory.map((item) => `
+            <div class="inv-row">
+              <strong>${escapeHtml(item)}</strong>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm" data-action="move-to-buylist" data-item="${escapeHtml(item)}">→ Buy List</button>
+                <button type="button" class="btn btn-sm btn-danger" data-action="remove-inventory" data-item="${escapeHtml(item)}">Remove</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="empty-state">No items in stock.</div>`;
+
+      const buyListHtml = state.buyList.length
+        ? state.buyList.map((item) => `
+            <div class="inv-row">
+              <strong>${escapeHtml(item)}</strong>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="btn btn-sm btn-success" data-action="move-to-inventory" data-item="${escapeHtml(item)}">← In-Stock</button>
+                <button type="button" class="btn btn-sm btn-danger" data-action="remove-buylist" data-item="${escapeHtml(item)}">Remove</button>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="empty-state">No procurable items listed.</div>`;
+
+      return `
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Inventory &amp; Procurement Manager</h2>
+              <p class="section-desc">Strict source of truth. Any student request or menu swap requiring ingredients outside these two lists is automatically excluded.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-size:14px; font-weight:700;">In-Stock Inventory</h3>
+                <span class="badge badge-green">${state.inventory.length} items</span>
+              </div>
+              <form class="form-inline" data-form="add-inventory">
+                <input type="text" name="item" class="text-input" placeholder="Add in-stock ingredient..." required />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+              <div class="inv-list">${inStockHtml}</div>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                <h3 style="font-size:14px; font-weight:700;">Procurable / Can Buy List</h3>
+                <span class="badge badge-blue">${state.buyList.length} items</span>
+              </div>
+              <form class="form-inline" data-form="add-buylist">
+                <input type="text" name="item" class="text-input" placeholder="Add vendor-procurable item..." required />
+                <button type="submit" class="btn btn-primary btn-sm">Add</button>
+              </form>
+              <div class="inv-list">${buyListHtml}</div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAdminFeedbackAndRequests() {
+      // Rated meals
+      const ratedMeals = state.menu
+        .map((m) => ({ meal: m, stats: getMealRatingStats(m.id) }))
+        .filter((x) => x.stats.count > 0);
+
+      const highest = [...ratedMeals].sort((a, b) => b.stats.avg - a.stats.avg).slice(0, 3);
+      const lowest = [...ratedMeals].sort((a, b) => a.stats.avg - b.stats.avg).slice(0, 3);
+
+      const renderRankList = (arr) => arr.length
+        ? arr.map(({ meal, stats }) => `
+            <div class="inv-row">
+              <div>
+                <strong>${escapeHtml(meal.day)} ${escapeHtml(meal.mealType)}</strong>
+                <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(meal.items.slice(0, 2).join(", "))}</div>
+              </div>
+              <span class="badge ${stats.avg >= 4 ? "badge-green" : stats.avg <= 2.8 ? "badge-red" : "badge-amber"}">
+                ★ ${stats.avg.toFixed(1)} (${stats.count})
+              </span>
+            </div>
+          `).join("")
+        : `<div class="empty-state">No ratings submitted yet.</div>`;
+
+      const recentComments = state.feedback.filter((f) => f.comment && f.comment.trim()).slice(0, 6);
+      const commentsHtml = recentComments.length
+        ? recentComments.map((fb) => {
+            const meal = state.menu.find((m) => m.id === fb.mealId);
+            return `
+              <div class="inv-row" style="align-items:flex-start;">
+                <div>
+                  <div style="font-size:12px; font-weight:700;">
+                    ${meal ? `${escapeHtml(meal.day)} ${escapeHtml(meal.mealType)}` : "Meal"} • ${escapeHtml(fb.student)}
+                  </div>
+                  <div style="font-size:13px; margin-top:2px;">"${escapeHtml(fb.comment)}"</div>
+                </div>
+                <span class="badge">${fb.rating}★</span>
+              </div>
+            `;
+          }).join("")
+        : `<div class="empty-state">No comments yet.</div>`;
+
+      // Inventory-Filtered Demand Board
+      const sortedSugs = [...state.suggestions].sort((a, b) => b.upvoters.length - a.upvoters.length);
+      const eligible = [];
+      const excluded = [];
+      sortedSugs.forEach((sug) => {
+        const evalRes = evaluateIngredients(sug.ingredients);
+        if (evalRes.isFeasible) eligible.push({ sug, evalRes });
+        else excluded.push({ sug, evalRes });
+      });
+
+      const eligibleHtml = eligible.length
+        ? eligible.map(({ sug, evalRes }) => `
+            <div class="item-row">
+              <div>
+                <div style="font-weight:700; font-size:14px;">
+                  ▲ ${sug.upvoters.length} • ${escapeHtml(sug.dishName)}
+                  <span class="badge ${getCostBadgeClass(sug.costTier)}" style="margin-left:4px;">${escapeHtml(sug.costTier)}</span>
+                </div>
+                <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">${escapeHtml(sug.mealType)}</div>
+                <div class="tag-row">
+                  ${evalRes.details.map((d) => `
+                    <span class="badge ${d.status === "in-stock" ? "badge-green" : "badge-blue"}">
+                      ${escapeHtml(d.name)}: ${d.status === "in-stock" ? "In-Stock" : "Need to Buy"}
+                    </span>
+                  `).join("")}
+                </div>
+              </div>
+              <button
+                type="button"
+                class="btn btn-sm ${sug.approved ? "btn-primary" : ""}"
+                data-action="toggle-approve-sug"
+                data-sug-id="${escapeHtml(sug.id)}"
+              >
+                ${sug.approved ? "✓ Approved for Next Menu" : "Approve for Next Menu"}
+              </button>
+            </div>
+          `).join("")
+        : `<div class="empty-state">No eligible requests right now.</div>`;
+
+      const excludedHtml = excluded.length
+        ? excluded.map(({ sug, evalRes }) => `
+            <div class="item-row excluded">
+              <div>
+                <div style="font-weight:700; font-size:14px;">
+                  ▲ ${sug.upvoters.length} • ${escapeHtml(sug.dishName)}
+                  <span class="badge badge-red" style="margin-left:4px;">Excluded</span>
+                </div>
+                <div style="font-size:12px; color:var(--red-text); margin-top:2px;">
+                  Missing: <strong>${escapeHtml(evalRes.missing.join(", "))}</strong>
+                </div>
+                <div class="tag-row">
+                  ${evalRes.missing.map((ing) => `
+                    <button
+                      type="button"
+                      class="btn btn-sm"
+                      data-action="allow-in-buylist"
+                      data-item="${escapeHtml(ing)}"
+                    >
+                      + Allow "${escapeHtml(ing)}" in Buy List
+                    </button>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `).join("")
+        : `<div class="empty-state">All student requests are currently procurable.</div>`;
+
+      return `
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Meal Ratings &amp; Student Feedback</h2>
+              <p class="section-desc">Top performers, bottom performers, and latest student comments.</p>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:16px;">
+            <div>
+              <h3 style="font-size:13px; font-weight:700; margin-bottom:8px; color:var(--green-text);">Highest-Rated Meals</h3>
+              <div class="list-stack">${renderRankList(highest)}</div>
+            </div>
+            <div>
+              <h3 style="font-size:13px; font-weight:700; margin-bottom:8px; color:var(--red-text);">Lowest-Rated Meals</h3>
+              <div class="list-stack">${renderRankList(lowest)}</div>
+            </div>
+          </div>
+          <h3 style="font-size:13px; font-weight:700; margin-bottom:8px;">Recent Student Comments</h3>
+          <div class="list-stack">${commentsHtml}</div>
+        </section>
+
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Inventory-Filtered Student Demand Board</h2>
+              <p class="section-desc">Strictly separated using live In-Stock + Procurable lists.</p>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <h3 style="font-size:13px; font-weight:700; color:var(--green-text);">Eligible / Feasible Requests</h3>
+                <span class="badge badge-green">${eligible.length}</span>
+              </div>
+              <div class="list-stack">${eligibleHtml}</div>
+            </div>
+            <div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                <h3 style="font-size:13px; font-weight:700; color:var(--red-text);">Excluded / Not Procurable</h3>
+                <span class="badge badge-red">${excluded.length}</span>
+              </div>
+              <div class="list-stack">${excludedHtml}</div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderAdminBalancer() {
+      // Flag meals with avg rating <= 2.8 OR protein < 16g
+      const flagged = state.menu
+        .map((meal) => {
+          const stats = getMealRatingStats(meal.id);
+          const lowRating = stats.avg !== null && stats.avg <= 2.8;
+          const lowProtein = meal.protein < 16;
+          return { meal, stats, lowRating, lowProtein };
+        })
+        .filter((x) => x.lowRating || x.lowProtein)
+        .sort((a, b) => {
+          const sa = (a.lowRating ? 2 : 0) + (a.lowProtein ? 1 : 0);
+          const sb = (b.lowRating ? 2 : 0) + (b.lowProtein ? 1 : 0);
+          return sb - sa || a.meal.protein - b.meal.protein;
+        });
+
+      const sortedSugs = [...state.suggestions].sort((a, b) => b.upvoters.length - a.upvoters.length);
+
+      const cardsHtml = flagged.length
+        ? flagged.map(({ meal, stats, lowRating, lowProtein }) => {
+            // 1. Check feasible student suggestions in same mealType & costTier
+            const feasibleSug = sortedSugs.find((s) =>
+              s.mealType === meal.mealType &&
+              s.costTier === meal.costTier &&
+              evaluateIngredients(s.ingredients).isFeasible
+            );
+
+            // 2. Check feasible SWAP_CATALOG entries in same mealType & costTier with higher protein
+            const feasibleSwap = SWAP_CATALOG.find((c) =>
+              c.mealType === meal.mealType &&
+              c.costTier === meal.costTier &&
+              c.protein > meal.protein &&
+              evaluateIngredients(c.ingredients).isFeasible
+            );
+
+            const reasons = [];
+            if (lowRating) reasons.push(`Low rating (${stats.avg.toFixed(1)}★)`);
+            if (lowProtein) reasons.push(`Low protein (${meal.protein}g)`);
+
+            let recHtml = "";
+            if (feasibleSug) {
+              const evalRes = evaluateIngredients(feasibleSug.ingredients);
+              recHtml = `
+                <div style="font-size:13px;">
+                  <strong style="color:var(--green-text);">Recommended Swap (Student Demand):</strong> ${escapeHtml(feasibleSug.dishName)}
+                </div>
+                <div class="tag-row">
+                  ${evalRes.details.map((d) => `
+                    <span class="badge ${d.status === "in-stock" ? "badge-green" : "badge-blue"}">
+                      ${escapeHtml(d.name)} (${d.status === "in-stock" ? "In-Stock" : "Can Buy"})
+                    </span>
+                  `).join("")}
+                </div>
+                <div style="margin-top:10px;">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    data-action="apply-swap-sug"
+                    data-meal-id="${escapeHtml(meal.id)}"
+                    data-sug-id="${escapeHtml(feasibleSug.id)}"
+                  >
+                    Apply Swap to Menu
+                  </button>
+                </div>
+              `;
+            } else if (feasibleSwap) {
+              const evalRes = evaluateIngredients(feasibleSwap.ingredients);
+              recHtml = `
+                <div style="font-size:13px;">
+                  <strong style="color:var(--green-text);">Recommended Swap (Catalog):</strong> ${escapeHtml(feasibleSwap.title)}
+                  <span class="badge badge-green" style="margin-left:4px;">+${feasibleSwap.protein - meal.protein}g protein</span>
+                </div>
+                <div class="tag-row">
+                  ${evalRes.details.map((d) => `
+                    <span class="badge ${d.status === "in-stock" ? "badge-green" : "badge-blue"}">
+                      ${escapeHtml(d.name)} (${d.status === "in-stock" ? "In-Stock" : "Can Buy"})
+                    </span>
+                  `).join("")}
+                </div>
+                <div style="margin-top:10px;">
+                  <button
+                    type="button"
+                    class="btn btn-sm btn-primary"
+                    data-action="apply-swap-catalog"
+                    data-meal-id="${escapeHtml(meal.id)}"
+                    data-swap-id="${escapeHtml(feasibleSwap.id)}"
+                  >
+                    Apply Swap to Menu
+                  </button>
+                </div>
+              `;
+            } else {
+              recHtml = `
+                <div style="font-size:12px; color:var(--amber-text); background:var(--amber-bg); border:1px solid var(--amber-border); padding:8px; border-radius:6px;">
+                  No feasible cost-neutral (${escapeHtml(meal.costTier)}) swap available with your current Inventory &amp; Buy List. Add protein staples (e.g., Soya Chunks, Eggs, Besan, Sprouts) to unlock swaps.
+                </div>
+              `;
+            }
+
+            return `
+              <div class="meal-card">
+                <div class="meal-top">
+                  <div>
+                    <div class="meal-name">${escapeHtml(meal.day)} • ${escapeHtml(meal.mealType)}</div>
+                    <div class="meal-time">Current: ${escapeHtml(meal.items.join(", "))}</div>
+                  </div>
+                  <span class="badge ${getCostBadgeClass(meal.costTier)}">${escapeHtml(meal.costTier)} Cost</span>
+                </div>
+                <div class="badge badge-red" style="align-self:flex-start;">Flagged: ${escapeHtml(reasons.join(" + "))}</div>
+                ${recHtml}
+              </div>
+            `;
+          }).join("")
+        : `<div class="empty-state">All 28 meals currently meet rating (&gt; 2.8★) and protein (&ge; 16g) targets!</div>`;
+
+      return `
+        <section class="section">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">Smart Menu Balancer (Inventory &amp; Cost-Neutral)</h2>
+              <p class="section-desc">Flags meals with avg rating &le; 2.8★ or protein &lt; 16g. Swaps are strictly filtered against your live In-Stock and Can Buy lists.</p>
+            </div>
+            <span class="badge">${flagged.length} meals flagged</span>
+          </div>
+          <div class="grid-2">${cardsHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderApp() {
+      renderTopBar();
+      const root = document.getElementById("app-root");
+      root.innerHTML = state.role === "student" ? renderStudentView() : renderAdminView();
+    }
+
+    /* =======================================================================
+     * 5. EVENT DELEGATION (Zero Inline onclick Escaping Bugs)
+     * ======================================================================= */
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+
+      const action = target.dataset.action;
+
+      if (action === "set-role") {
+        state.role = target.dataset.role;
+        saveState();
+        renderApp();
+        return;
+      }
+
+      if (action === "reset-demo") {
+        state = createDefaultState();
+        saveState();
+        renderApp();
+        showToast("Demo data reset to defaults.");
+        return;
+      }
+
+      if (action === "select-student-day") {
+        state.selectedDay = target.dataset.day;
+        saveState();
+        renderApp();
+        return;
+      }
+
+      if (action === "select-admin-day") {
+        state.adminDay = target.dataset.day;
+        saveState();
+        renderApp();
+        return;
+      }
+
+      if (action === "set-admin-tab") {
+        state.adminTab = target.dataset.tab;
+        saveState();
+        renderApp();
+        return;
+      }
+
+      if (action === "toggle-rsvp") {
+        const mealId = target.dataset.mealId;
+        if (!state.skips[mealId]) state.skips[mealId] = [];
+        const list = state.skips[mealId];
+        const idx = list.indexOf(state.currentStudent);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+          showToast(`${state.currentStudent} marked as Eating.`);
+        } else {
+          list.push(state.currentStudent);
+          showToast(`${state.currentStudent} marked as Skipping.`);
+        }
+        saveState();
+        renderApp();
+        return;
+      }
+
+      if (action === "pick-star") {
+        const mealId = target.dataset.mealId;
+        const star = Number(target.dataset.star);
+        state.draftRatings[mealId] = star;
+        saveState();
+        renderApp();
+        return;
+      }
+
+      if (action === "toggle-upvote") {
+        const sug = state.suggestions.find((s) => s.id === target.dataset.sugId);
+        if (!sug) return;
+        const idx = sug.upvoters.indexOf(state.currentStudent);
+        if (idx >= 0) sug.upvoters.splice(idx, 1);
+        else sug.upvoters.push(state.currentStudent);
+        saveState();
+        renderApp();
+        return;
+      }
+
+      if (action === "toggle-approve-sug") {
+        const sug = state.suggestions.find((s) => s.id === target.dataset.sugId);
+        if (!sug) return;
+        sug.approved = !sug.approved;
+        saveState();
+        renderApp();
+        showToast(`"${sug.dishName}" ${sug.approved ? "approved" : "unapproved"}.`);
+        return;
+      }
+
+      if (action === "remove-inventory") {
+        const item = target.dataset.item;
+        state.inventory = state.inventory.filter((i) => norm(i) !== norm(item));
+        saveState();
+        renderApp();
+        showToast(`Removed "${item}" from In-Stock.`);
+        return;
+      }
+
+      if (action === "remove-buylist") {
+        const item = target.dataset.item;
+        state.buyList = state.buyList.filter((i) => norm(i) !== norm(item));
+        saveState();
+        renderApp();
+        showToast(`Removed "${item}" from Buy List.`);
+        return;
+      }
+
+      if (action === "move-to-buylist") {
+        const item = target.dataset.item;
+        state.inventory = state.inventory.filter((i) => norm(i) !== norm(item));
+        if (!state.buyList.some((i) => norm(i) === norm(item))) {
+          state.buyList.unshift(item);
+        }
+        saveState();
+        renderApp();
+        showToast(`Moved "${item}" to Buy List.`);
+        return;
+      }
+
+      if (action === "move-to-inventory") {
+        const item = target.dataset.item;
+        state.buyList = state.buyList.filter((i) => norm(i) !== norm(item));
+        if (!state.inventory.some((i) => norm(i) === norm(item))) {
+          state.inventory.unshift(item);
+        }
+        saveState();
+        renderApp();
+        showToast(`Moved "${item}" to In-Stock.`);
+        return;
+      }
+
+      if (action === "allow-in-buylist") {
+        const item = target.dataset.item;
+        if (!state.buyList.some((i) => norm(i) === norm(item)) && !state.inventory.some((i) => norm(i) === norm(item))) {
+          state.buyList.unshift(item);
+        }
+        saveState();
+        renderApp();
+        showToast(`Added "${item}" to Buy List — requests updated.`);
+        return;
+      }
+
+      if (action === "apply-swap-catalog") {
+        const meal = state.menu.find((m) => m.id === target.dataset.mealId);
+        const swap = SWAP_CATALOG.find((s) => s.id === target.dataset.swapId);
+        if (!meal || !swap) return;
+        meal.items = [...swap.items];
+        meal.kcal = swap.kcal;
+        meal.protein = swap.protein;
+        meal.carbs = swap.carbs;
+        meal.fat = swap.fat;
+        // Clear old low ratings for this meal so it reflects the fresh menu item
+        state.feedback = state.feedback.filter((f) => f.mealId !== meal.id);
+        saveState();
+        renderApp();
+        showToast(`Updated ${meal.day} ${meal.mealType} to "${swap.title}".`);
+        return;
+      }
+
+      if (action === "apply-swap-sug") {
+        const meal = state.menu.find((m) => m.id === target.dataset.mealId);
+        const sug = state.suggestions.find((s) => s.id === target.dataset.sugId);
+        if (!meal || !sug) return;
+        meal.items = [sug.dishName, ...meal.items.slice(1)];
+        meal.protein = Math.max(meal.protein + 6, 18);
+        sug.approved = true;
+        state.feedback = state.feedback.filter((f) => f.mealId !== meal.id);
+        saveState();
+        renderApp();
+        showToast(`Swapped ${meal.day} ${meal.mealType} with "${sug.dishName}".`);
+        return;
+      }
+    });
+
+    document.addEventListener("submit", (e) => {
+      const form = e.target.closest("[data-form]");
+      if (!form) return;
+      e.preventDefault();
+
+      const formType = form.dataset.form;
+
+      if (formType === "meal-feedback") {
+        const mealId = form.dataset.mealId;
+        const rating = state.draftRatings[mealId];
+        if (!rating) {
+          showToast("Tap 1–5 stars before submitting feedback.");
+          return;
+        }
+        const comment = form.elements.comment.value.trim();
+        state.feedback.unshift({
+          id: "fb-" + Date.now(),
+          mealId,
+          student: state.currentStudent,
+          rating,
+          comment
+        });
+        delete state.draftRatings[mealId];
+        saveState();
+        renderApp();
+        showToast(`Submitted ${rating}★ rating.`);
+        return;
+      }
+
+      if (formType === "add-suggestion") {
+        const dishName = form.elements.dishName.value.trim();
+        const mealType = form.elements.mealType.value;
+        const ingredients = form.elements.ingredients.value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (!dishName || ingredients.length === 0) return;
+
+        state.suggestions.unshift({
+          id: "sug-" + Date.now(),
+          dishName,
+          mealType,
+          costTier: inferCostTier(dishName),
+          ingredients,
+          upvoters: [state.currentStudent],
+          approved: false
+        });
+        saveState();
+        renderApp();
+        showToast(`Suggested "${dishName}" for ${mealType}.`);
+        return;
+      }
+
+      if (formType === "add-inventory") {
+        const item = form.elements.item.value.trim();
+        if (!item) return;
+        if (!state.inventory.some((i) => norm(i) === norm(item))) {
+          state.inventory.unshift(item);
+          state.buyList = state.buyList.filter((i) => norm(i) !== norm(item));
+          showToast(`Added "${item}" to In-Stock.`);
+        } else {
+          showToast(`"${item}" is already in stock.`);
+        }
+        saveState();
+        renderApp();
+        return;
+      }
+
+      if (formType === "add-buylist") {
+        const item = form.elements.item.value.trim();
+        if (!item) return;
+        if (!state.buyList.some((i) => norm(i) === norm(item)) && !state.inventory.some((i) => norm(i) === norm(item))) {
+          state.buyList.unshift(item);
+          showToast(`Added "${item}" to Buy List.`);
+        } else {
+          showToast(`"${item}" is already tracked.`);
+        }
+        saveState();
+        renderApp();
+        return;
+      }
+    });
+
+    document.getElementById("student-switcher").addEventListener("change", (e) => {
+      state.currentStudent = e.target.value;
+      saveState();
+      renderApp();
+      showToast(`Switched to ${state.currentStudent}.`);
+    });
+
+    /* =======================================================================
+     * 6. INITIALIZATION
+     * ======================================================================= */
+    window.addEventListener("DOMContentLoaded", renderApp);
+  </script>
+</body>
+</html>
