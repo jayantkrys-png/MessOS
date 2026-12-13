@@ -23,6 +23,7 @@ export type AssignableRole = "hostel_super_admin" | "mess_admin" | "student";
 export type UserStatus = "active" | "suspended";
 
 export type AdminTab =
+  | "live_ops"
   | "headcount"
   | "announcements"
   | "inventory"
@@ -75,8 +76,10 @@ export interface MealScheduleConfigItem {
   mealType: MealType;
   /** 24h HH:MM format, e.g., "08:00", "12:30", "17:00", "20:00" */
   startTime: string;
-  /** Minutes before startTime when Opt-Out RSVP locks */
+  /** Minutes before startTime when Meal Status locks */
   cutoffMinutesBefore: number;
+  /** Optional explicit 24h HH:MM cutoff override set directly by Admin */
+  cutoffTimeOverride?: string;
   manualOverride: RsvpOverride;
 }
 
@@ -86,6 +89,7 @@ export interface MealRsvpStatus {
   isLocked: boolean;
   isToday: boolean;
   cutoffTimeLabel: string;
+  cutoffTime24h: string;
   timeRemaining: string | null;
   override: RsvpOverride;
   lockReason:

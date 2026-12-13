@@ -10,19 +10,23 @@ const ANNOUNCEMENT_CATEGORY_CONFIG: Record<
 > = {
   surplus: {
     label: "Surplus Food",
-    style: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    style:
+      "border-[#D97706]/30 bg-[#D97706]/10 text-[#B45309] dark:border-[#F59E0B]/30 dark:bg-[#F59E0B]/15 dark:text-[#FBBF24]",
   },
   timing: {
     label: "Timing Change",
-    style: "bg-amber-50 text-amber-800 border-amber-200",
+    style:
+      "border-[#D97706]/25 bg-[#D97706]/10 text-[#92400E] dark:border-[#F59E0B]/25 dark:bg-[#F59E0B]/15 dark:text-[#FCD34D]",
   },
   menu: {
     label: "Menu Change",
-    style: "bg-sky-50 text-sky-800 border-sky-200",
+    style:
+      "border-[#16A34A]/25 bg-[#16A34A]/10 text-[#15803D] dark:border-[#22C55E]/25 dark:bg-[#22C55E]/15 dark:text-[#4ADE80]",
   },
   general: {
     label: "General",
-    style: "bg-slate-100 text-slate-700 border-slate-200",
+    style:
+      "border-hairline bg-surface-subtle text-ink-secondary",
   },
 };
 
@@ -34,7 +38,7 @@ export function AnnouncementCategoryBadge({
   const cfg = ANNOUNCEMENT_CATEGORY_CONFIG[category];
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${cfg.style}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${cfg.style}`}
     >
       {cfg.label}
     </span>
@@ -42,9 +46,10 @@ export function AnnouncementCategoryBadge({
 }
 
 const COST_BADGE_STYLES: Record<CostTier, string> = {
-  Low: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  Medium: "bg-amber-50 text-amber-800 border-amber-200",
-  High: "bg-rose-50 text-rose-700 border-rose-200",
+  Low: "border-[#16A34A]/30 bg-[#16A34A]/10 text-[#15803D] dark:border-[#22C55E]/30 dark:bg-[#22C55E]/15 dark:text-[#4ADE80]",
+  Medium:
+    "border-[#D97706]/30 bg-[#D97706]/10 text-[#B45309] dark:border-[#F59E0B]/30 dark:bg-[#F59E0B]/15 dark:text-[#FBBF24]",
+  High: "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#B91C1C] dark:border-[#EF4444]/30 dark:bg-[#EF4444]/15 dark:text-[#F87171]",
 };
 
 export function CostTierBadge({
@@ -56,7 +61,7 @@ export function CostTierBadge({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold whitespace-nowrap ${COST_BADGE_STYLES[tier]}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap ${COST_BADGE_STYLES[tier]}`}
     >
       {tier}
       {labelSuffix}
@@ -75,10 +80,10 @@ export function IngredientStatusBadge({
 }) {
   const style =
     status === "in-stock"
-      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+      ? "border-[#16A34A]/30 bg-[#16A34A]/10 text-[#15803D] dark:border-[#22C55E]/30 dark:bg-[#22C55E]/15 dark:text-[#4ADE80]"
       : status === "buy-list"
-        ? "bg-sky-50 text-sky-700 border-sky-200"
-        : "bg-rose-50 text-rose-700 border-rose-200";
+        ? "border-[#D97706]/30 bg-[#D97706]/10 text-[#B45309] dark:border-[#F59E0B]/30 dark:bg-[#F59E0B]/15 dark:text-[#FBBF24]"
+        : "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#B91C1C] dark:border-[#EF4444]/30 dark:bg-[#EF4444]/15 dark:text-[#F87171]";
 
   const statusText =
     status === "in-stock"
@@ -98,7 +103,7 @@ export function IngredientStatusBadge({
 
 export function EmptyState({ message }: { message: string }) {
   return (
-    <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-6 text-center text-sm text-slate-500">
+    <div className="rounded-xl border border-dashed border-hairline bg-surface-subtle/60 px-4 py-6 text-center text-xs text-ink-secondary">
       {message}
     </div>
   );

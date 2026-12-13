@@ -7,10 +7,13 @@ import {
   RotateCcw,
   ShieldCheck,
   User,
-  UtensilsCrossed,
 } from "lucide-react";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { getRoleLabel } from "@/lib/logic";
 import { useMessStore } from "@/lib/store";
+
+const IS_NON_PROD = process.env.NODE_ENV !== "production";
 
 export function TopBar() {
   const {
@@ -26,29 +29,29 @@ export function TopBar() {
   } = useMessStore();
 
   const subtitle = activeHostel
-    ? `${activeHostel.name} • Capacity: ${activeHostel.capacity} Students`
-    : "Platform Owner Console • Multi-Hostel Governance";
+    ? `${activeHostel.name} · Capacity ${activeHostel.capacity}`
+    : "Platform Owner Console · Multi-Hostel Governance";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+    <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur">
       {/* Platform Owner Inspection Banner */}
       {isInspecting && activeHostel && (
-        <div className="border-b border-sky-200 bg-sky-50 px-4 py-2 text-xs text-sky-950 sm:px-6">
+        <div className="border-b border-hairline bg-surface-subtle px-4 py-2 text-xs text-ink-primary sm:px-6">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 font-semibold">
-              <Eye className="h-3.5 w-3.5 text-sky-700" />
-              Inspecting {activeHostel.name} (
+            <div className="flex items-center gap-2 font-medium">
+              <Eye className="h-3.5 w-3.5 text-forest" />
+              Inspecting <strong>{activeHostel.name}</strong> (
               {inspectingView === "student" ? "Student View" : "Admin View"})
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-lg border border-sky-200 bg-white p-0.5">
+              <div className="inline-flex rounded-full border border-hairline bg-surface p-0.5">
                 <button
                   type="button"
                   onClick={() => inspectHostel(activeHostel.id, "student")}
-                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
                     inspectingView === "student"
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-forest text-white"
+                      : "text-ink-secondary hover:text-ink-primary"
                   }`}
                 >
                   Student View
@@ -56,10 +59,10 @@ export function TopBar() {
                 <button
                   type="button"
                   onClick={() => inspectHostel(activeHostel.id, "admin")}
-                  className={`rounded-md px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
                     inspectingView === "admin"
-                      ? "bg-slate-900 text-white"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-forest text-white"
+                      : "text-ink-secondary hover:text-ink-primary"
                   }`}
                 >
                   Admin View
@@ -68,7 +71,7 @@ export function TopBar() {
               <button
                 type="button"
                 onClick={exitInspectHostel}
-                className="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-full bg-forest px-3 py-1 text-[11px] font-medium text-white transition hover:bg-forest-hover cursor-pointer"
               >
                 <ArrowLeft className="h-3 w-3" />
                 Return to Platform Owner Console
@@ -78,60 +81,60 @@ export function TopBar() {
         </div>
       )}
 
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-xs">
-            <UtensilsCrossed className="h-4 w-4" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h1 className="text-base font-bold tracking-tight text-slate-900">
-                MessOS
-              </h1>
-              {effectiveRole && (
-                <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[10px] font-semibold text-slate-700">
-                  {getRoleLabel(effectiveRole)}
-                </span>
-              )}
+      {/* Main Platform Owner Bar (hidden when inspecting since Student/Admin shells have their own bars) */}
+      {!isInspecting && (
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <BrandMark />
+            <div>
+              <div className="flex items-center gap-2">
+                <h1 className="text-sm font-semibold tracking-tight text-ink-primary">
+                  MessOS
+                </h1>
+                {effectiveRole && (
+                  <span className="rounded-full border border-hairline bg-surface-subtle px-2.5 py-0.5 text-[10px] font-medium text-ink-secondary">
+                    {getRoleLabel(effectiveRole)}
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-ink-secondary">{subtitle}</p>
             </div>
-            <p className="text-xs text-slate-500">{subtitle}</p>
           </div>
-        </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Active Identity Badge */}
-          <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-800">
-            {effectiveRole === "hostel_super_admin" ||
-            effectiveRole === "mess_admin" ||
-            effectiveRole === "platform_owner" ? (
-              <ShieldCheck className="h-3.5 w-3.5 text-slate-700" />
-            ) : (
-              <User className="h-3.5 w-3.5 text-slate-700" />
+          <div className="flex flex-wrap items-center gap-2">
+            <ThemeToggle />
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface-subtle px-3 py-1.5 text-xs font-medium text-ink-primary">
+              {effectiveRole === "platform_owner" ? (
+                <ShieldCheck className="h-3.5 w-3.5 text-forest" />
+              ) : (
+                <User className="h-3.5 w-3.5 text-ink-secondary" />
+              )}
+              <span>{currentUser ? currentUser.fullName : "Guest"}</span>
+            </div>
+
+            <button
+              type="button"
+              onClick={logout}
+              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-primary transition hover:border-ink-secondary/40 cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5 text-ink-secondary" />
+              Log Out
+            </button>
+
+            {IS_NON_PROD && (
+              <button
+                type="button"
+                onClick={resetDemo}
+                aria-label="Reset Demo"
+                title="Reset Demo"
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-hairline bg-surface text-ink-secondary transition hover:text-ink-primary cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+              </button>
             )}
-            <span>
-              {currentUser ? currentUser.fullName : "Guest Browser"}
-            </span>
           </div>
-
-          <button
-            type="button"
-            onClick={logout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 transition hover:bg-slate-50 cursor-pointer"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            {currentUser ? "Log Out" : "Sign In / Exit Guest"}
-          </button>
-
-          <button
-            type="button"
-            onClick={resetDemo}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-800 cursor-pointer"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset Demo
-          </button>
         </div>
-      </div>
+      )}
     </header>
   );
 }

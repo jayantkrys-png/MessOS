@@ -99,30 +99,29 @@ export function TeamManagementTab() {
   return (
     <div className="space-y-6">
       {/* 1. TOP PRIORITY SECURITY SECTION: AUTHORIZED MESS ADMINS ROSTER */}
-      <section className="rounded-2xl border border-slate-300 bg-white p-4 sm:p-6 shadow-xs">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 pb-3.5">
+      <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-3.5">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-[11px] font-bold text-rose-800">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#DC2626]/30 bg-[#DC2626]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#DC2626] dark:text-[#EF4444]">
                 <ShieldAlert className="h-3 w-3" />
                 Security Audit Roster
               </span>
-              <h2 className="text-base font-bold text-slate-900 sm:text-lg">
+              <h2 className="text-base font-semibold text-ink-primary">
                 Authorized Mess Admins Roster
               </h2>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
-              Dedicated roster of every user holding{" "}
-              <strong className="text-slate-800">Mess Admin</strong> access in{" "}
-              {activeHostel.name}. Spot unknown sign-ups from leaked invite
-              codes and revoke access in one click.
+            <p className="mt-1 text-xs text-ink-secondary">
+              Every user holding <strong>Mess Admin</strong> access in{" "}
+              {activeHostel.name}. Revoke access in one click if an external
+              person used an admin code.
             </p>
           </div>
-          <div className="flex items-center gap-2">
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800">
+          <div className="flex items-center gap-2 font-mono text-xs tabular-nums">
+            <span className="rounded-full border border-[#16A34A]/30 bg-[#16A34A]/10 px-2.5 py-0.5 text-[#15803D] dark:text-[#4ADE80]">
               {messAdmins.filter((a) => a.status === "active").length} active
             </span>
-            <span className="rounded-full border border-slate-200 bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+            <span className="rounded-full border border-hairline bg-surface-subtle px-2.5 py-0.5 text-ink-secondary">
               {messAdmins.length} total
             </span>
           </div>
@@ -134,7 +133,7 @@ export function TeamManagementTab() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                <tr className="border-b border-hairline text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
                   <th className="py-2.5 pr-4">Full Name</th>
                   <th className="py-2.5 pr-4">Email</th>
                   <th className="py-2.5 pr-4">Invite Code Used</th>
@@ -143,32 +142,34 @@ export function TeamManagementTab() {
                   <th className="py-2.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-hairline">
                 {messAdmins.map((admin) => {
                   const isSuspended = admin.status === "suspended";
                   return (
                     <tr
                       key={admin.id}
-                      className={isSuspended ? "bg-rose-50/40" : ""}
+                      className={isSuspended ? "bg-[#DC2626]/5" : ""}
                     >
-                      <td className="py-3 pr-4 font-bold text-slate-900">
+                      <td className="py-3 pr-4 font-semibold text-ink-primary">
                         {admin.fullName}
                       </td>
-                      <td className="py-3 pr-4 text-slate-600">{admin.email}</td>
+                      <td className="py-3 pr-4 text-ink-secondary">
+                        {admin.email}
+                      </td>
                       <td className="py-3 pr-4">
-                        <code className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-800">
+                        <code className="rounded border border-hairline bg-surface-subtle px-2 py-0.5 font-mono text-[11px] text-ink-primary">
                           {admin.joinedViaCode}
                         </code>
                       </td>
-                      <td className="py-3 pr-4 text-slate-500">
+                      <td className="py-3 pr-4 font-mono text-[11px] tabular-nums text-ink-secondary">
                         {admin.joinedAt}
                       </td>
                       <td className="py-3 pr-4">
                         <span
-                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
                             isSuspended
-                              ? "border-rose-200 bg-rose-50 text-rose-800"
-                              : "border-emerald-200 bg-emerald-50 text-emerald-800"
+                              ? "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626] dark:text-[#EF4444]"
+                              : "border-[#16A34A]/30 bg-[#16A34A]/10 text-[#15803D] dark:text-[#4ADE80]"
                           }`}
                         >
                           {isSuspended ? "Suspended" : "Active"}
@@ -178,10 +179,10 @@ export function TeamManagementTab() {
                         <button
                           type="button"
                           onClick={() => toggleUserStatus(admin.id)}
-                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition cursor-pointer ${
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition cursor-pointer ${
                             isSuspended
-                              ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                              : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                              ? "border-[#16A34A]/30 bg-[#16A34A]/10 text-[#15803D] dark:text-[#4ADE80]"
+                              : "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626] dark:text-[#EF4444] hover:bg-[#DC2626]/15"
                           }`}
                         >
                           {isSuspended ? (
@@ -207,31 +208,31 @@ export function TeamManagementTab() {
       </section>
 
       {/* 2. INVITE CODE MANAGER */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs">
-        <div className="mb-4 border-b border-slate-200 pb-3.5">
-          <h2 className="flex items-center gap-2 text-base font-bold text-slate-900 sm:text-lg">
-            <KeyRound className="h-4 w-4 text-slate-700" />
+      <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
+        <div className="mb-4 border-b border-hairline pb-3.5">
+          <h2 className="flex items-center gap-2 text-base font-semibold text-ink-primary">
+            <KeyRound className="h-4 w-4 text-forest" />
             Invite Code Manager
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500">
-            Generate capped Mess Admin codes (low cap recommended, e.g., 5) or
-            Student codes for {activeHostel.name}. Rotate or deactivate anytime.
+          <p className="mt-0.5 text-xs text-ink-secondary">
+            Generate capped Mess Admin codes (low cap recommended) or Student
+            codes for {activeHostel.name}.
           </p>
         </div>
 
         <form
           onSubmit={handleGenerateCode}
-          className="mb-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4"
+          className="mb-5 rounded-xl border border-hairline bg-surface-subtle/60 p-4"
         >
           {codeError && (
-            <div className="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-800">
+            <div className="mb-3 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-2 text-xs font-medium text-[#DC2626] dark:text-[#EF4444]">
               {codeError}
             </div>
           )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-end">
             <label className="block text-xs sm:col-span-4">
-              <span className="mb-1 block font-semibold text-slate-700">
+              <span className="mb-1 block font-medium text-ink-secondary">
                 Target Role
               </span>
               <select
@@ -244,7 +245,7 @@ export function TeamManagementTab() {
                     >,
                   )
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-slate-900"
+                className="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 text-xs font-medium text-ink-primary outline-none focus:border-forest"
               >
                 <option value="mess_admin">Mess Admin (Low Cap)</option>
                 <option value="student">Student</option>
@@ -252,7 +253,7 @@ export function TeamManagementTab() {
             </label>
 
             <label className="block text-xs sm:col-span-2">
-              <span className="mb-1 block font-semibold text-slate-700">
+              <span className="mb-1 block font-medium text-ink-secondary">
                 Max Uses
               </span>
               <input
@@ -263,26 +264,26 @@ export function TeamManagementTab() {
                 onChange={(e) =>
                   setMaxUses(Number.parseInt(e.target.value, 10) || 1)
                 }
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-900 outline-none focus:border-slate-900"
+                className="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 font-mono text-xs tabular-nums text-ink-primary outline-none focus:border-forest"
               />
             </label>
 
             <label className="block text-xs sm:col-span-4">
-              <span className="mb-1 block font-semibold text-slate-700">
+              <span className="mb-1 block font-medium text-ink-secondary">
                 Custom Code (optional)
               </span>
               <input
                 type="text"
                 value={customCode}
                 onChange={(e) => setCustomCode(e.target.value)}
-                placeholder="Leave blank to auto-generate"
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs uppercase text-slate-900 placeholder:normal-case placeholder:font-sans placeholder:text-slate-400 outline-none focus:border-slate-900"
+                placeholder="Auto-generate"
+                className="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 font-mono text-xs uppercase text-ink-primary placeholder:normal-case placeholder:font-sans placeholder:text-ink-secondary/60 outline-none focus:border-forest"
               />
             </label>
 
             <button
               type="submit"
-              className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
+              className="sm:col-span-2 inline-flex items-center justify-center gap-1 rounded-xl bg-forest px-3 py-2 text-xs font-medium text-white transition hover:bg-forest-hover cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               Generate
@@ -290,28 +291,28 @@ export function TeamManagementTab() {
           </div>
         </form>
 
-        <div className="space-y-2.5">
+        <div className="divide-y divide-hairline">
           {hostelInviteCodes.map((ic) => {
             const exhausted = ic.usedCount >= ic.maxUses;
             const usable = ic.active && !exhausted;
             return (
               <div
                 key={ic.code}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-3 py-3.5 first:pt-1 last:pb-1 sm:flex-row sm:items-center"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <code className="rounded bg-white px-2.5 py-0.5 font-mono text-xs font-bold text-slate-900 border border-slate-200">
+                    <code className="rounded-lg border border-hairline bg-surface-subtle px-2.5 py-0.5 font-mono text-xs font-semibold text-ink-primary">
                       {ic.code}
                     </code>
-                    <span className="rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                    <span className="rounded-full border border-hairline bg-surface px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
                       {getRoleLabel(ic.targetRole)}
                     </span>
                     <span
-                      className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                      className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                         usable
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                          : "border-rose-200 bg-rose-50 text-rose-700"
+                          ? "border-[#16A34A]/30 bg-[#16A34A]/10 text-[#15803D] dark:text-[#4ADE80]"
+                          : "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626] dark:text-[#EF4444]"
                       }`}
                     >
                       {!ic.active
@@ -321,9 +322,9 @@ export function TeamManagementTab() {
                           : "Active"}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500">
-                    Uses: <strong>{ic.usedCount}</strong> / {ic.maxUses} •
-                    Created by {ic.createdBy} ({ic.createdAt})
+                  <p className="font-mono text-[11px] tabular-nums text-ink-secondary">
+                    Uses: {ic.usedCount} / {ic.maxUses} · Created by{" "}
+                    {ic.createdBy} ({ic.createdAt})
                   </p>
                 </div>
 
@@ -331,11 +332,11 @@ export function TeamManagementTab() {
                   <button
                     type="button"
                     onClick={() => handleCopy(ic.code)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-[11px] font-medium text-ink-primary transition hover:border-forest cursor-pointer"
                   >
                     {copiedCode === ic.code ? (
                       <>
-                        <Check className="h-3 w-3 text-emerald-600" />
+                        <Check className="h-3 w-3 text-[#16A34A]" />
                         Copied
                       </>
                     ) : (
@@ -349,7 +350,7 @@ export function TeamManagementTab() {
                   <button
                     type="button"
                     onClick={() => toggleInviteCodeActive(ic.code)}
-                    className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+                    className="rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-[11px] font-medium text-ink-secondary transition hover:text-ink-primary cursor-pointer"
                   >
                     {ic.active ? "Deactivate" : "Activate"}
                   </button>
@@ -357,7 +358,7 @@ export function TeamManagementTab() {
                   <button
                     type="button"
                     onClick={() => rotateInviteCode(ic.code)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-800 transition hover:bg-slate-100 cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface px-2.5 py-1.5 text-[11px] font-medium text-ink-primary transition hover:border-forest cursor-pointer"
                   >
                     <RefreshCw className="h-3 w-3" />
                     Rotate
@@ -369,30 +370,27 @@ export function TeamManagementTab() {
         </div>
       </section>
 
-      {/* 3. REGISTERED STUDENTS LIST & REVIEW MODERATION */}
+      {/* 3. REGISTERED STUDENTS & LIVE REVIEW MODERATION */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Registered Students List */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs lg:col-span-7">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3.5">
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                <Users className="h-4 w-4 text-slate-700" />
-                Registered Students ({hostelStudents.length})
-              </h2>
-              <p className="mt-0.5 text-xs text-slate-500">
-                Search students by name, roll number, or email.
-              </p>
-            </div>
+        <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
+          <div className="mb-4 border-b border-hairline pb-3.5">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-ink-primary">
+              <Users className="h-4 w-4 text-forest" />
+              Registered Students ({hostelStudents.length})
+            </h2>
+            <p className="mt-0.5 text-xs text-ink-secondary">
+              Search students by name, roll number, or email.
+            </p>
           </div>
 
           <div className="relative mb-3.5">
-            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-slate-400" />
+            <Search className="pointer-events-none absolute top-2.5 left-3 h-3.5 w-3.5 text-ink-secondary" />
             <input
               type="text"
               value={studentQuery}
               onChange={(e) => setStudentQuery(e.target.value)}
               placeholder="Search name, roll no., or email..."
-              className="w-full rounded-xl border border-slate-300 bg-white py-2 pr-3 pl-8 text-xs text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+              className="w-full rounded-xl border border-hairline bg-canvas py-2 pr-3 pl-8 text-xs text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
             />
           </div>
 
@@ -407,42 +405,43 @@ export function TeamManagementTab() {
                     key={stu.id}
                     className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-xs ${
                       isSuspended
-                        ? "border-rose-200 bg-rose-50/40"
-                        : "border-slate-200 bg-slate-50/60"
+                        ? "border-[#DC2626]/30 bg-[#DC2626]/5"
+                        : "border-hairline bg-surface-subtle/60"
                     }`}
                   >
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-bold text-slate-900">
+                        <span className="font-semibold text-ink-primary">
                           {stu.fullName}
                         </span>
                         {stu.rollNumber && (
-                          <span className="rounded bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 border border-slate-200">
+                          <span className="rounded border border-hairline bg-surface px-1.5 py-0.5 font-mono text-[10px] text-ink-secondary">
                             {stu.rollNumber}
                           </span>
                         )}
                         <span
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
+                          className={`rounded-full border px-2 py-0.5 text-[10px] font-medium ${
                             isSuspended
-                              ? "border-rose-200 bg-rose-50 text-rose-700"
-                              : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                              ? "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626] dark:text-[#EF4444]"
+                              : "border-[#16A34A]/30 bg-[#16A34A]/10 text-[#15803D] dark:text-[#4ADE80]"
                           }`}
                         >
                           {isSuspended ? "Suspended" : "Active"}
                         </span>
                       </div>
-                      <div className="mt-0.5 text-[11px] text-slate-500">
-                        {stu.email} • Code: {stu.joinedViaCode}
+                      <div className="mt-0.5 text-[11px] text-ink-secondary">
+                        {stu.email} ·{" "}
+                        <span className="font-mono">{stu.joinedViaCode}</span>
                       </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => toggleUserStatus(stu.id)}
-                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition cursor-pointer ${
                         isSuspended
-                          ? "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
-                          : "border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100"
+                          ? "border-[#16A34A]/30 bg-[#16A34A]/10 text-[#15803D] dark:text-[#4ADE80]"
+                          : "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626] dark:text-[#EF4444]"
                       }`}
                     >
                       {isSuspended ? "Reactivate" : "Suspend"}
@@ -454,16 +453,14 @@ export function TeamManagementTab() {
           )}
         </section>
 
-        {/* Live Review Spam Moderation */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-xs lg:col-span-5">
-          <div className="mb-4 border-b border-slate-200 pb-3.5">
-            <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-              <ShieldCheck className="h-4 w-4 text-slate-700" />
+        <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
+          <div className="mb-4 border-b border-hairline pb-3.5">
+            <h2 className="flex items-center gap-2 text-base font-semibold text-ink-primary">
+              <ShieldCheck className="h-4 w-4 text-forest" />
               Live Review Moderation
             </h2>
-            <p className="mt-0.5 text-xs text-slate-500">
-              Remove spam or abusive Live Meal Pulse reviews in{" "}
-              {activeHostel.name}.
+            <p className="mt-0.5 text-xs text-ink-secondary">
+              Remove spam Live Feedback reviews in {activeHostel.name}.
             </p>
           </div>
 
@@ -474,21 +471,21 @@ export function TeamManagementTab() {
               {hostelData.liveReviews.map((review) => (
                 <div
                   key={review.id}
-                  className="flex items-start justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/60 p-3 text-xs"
+                  className="flex items-start justify-between gap-2 rounded-xl border border-hairline bg-surface-subtle/60 p-3 text-xs"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-slate-900">
+                      <span className="font-semibold text-ink-primary">
                         {review.student}
                       </span>
-                      <span className="rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">
+                      <span className="rounded border border-[#D97706]/30 bg-[#D97706]/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums text-[#B45309] dark:text-[#FBBF24]">
                         ★ {review.rating}
                       </span>
-                      <span className="text-[10px] text-slate-400">
+                      <span className="font-mono text-[10px] text-ink-secondary">
                         {review.createdAtLabel}
                       </span>
                     </div>
-                    <p className="mt-1 text-slate-700">
+                    <p className="mt-1 text-ink-secondary">
                       {review.comment || "(No comment)"}
                     </p>
                   </div>
@@ -496,7 +493,7 @@ export function TeamManagementTab() {
                     type="button"
                     onClick={() => deleteLiveReview(review.id)}
                     aria-label="Delete live review"
-                    className="shrink-0 rounded-lg border border-rose-200 bg-rose-50 p-1.5 text-rose-700 transition hover:bg-rose-100 cursor-pointer"
+                    className="shrink-0 rounded-lg border border-[#DC2626]/30 bg-[#DC2626]/10 p-1.5 text-[#DC2626] dark:text-[#EF4444] transition hover:bg-[#DC2626]/15 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

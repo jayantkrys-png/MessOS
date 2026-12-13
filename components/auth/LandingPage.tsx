@@ -4,33 +4,58 @@ import { useState } from "react";
 import {
   ArrowRight,
   Building2,
-  ChevronDown,
-  ChevronUp,
   Eye,
   KeyRound,
-  LogIn,
+  Lock,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
-  UserPlus,
-  UtensilsCrossed,
+  X,
 } from "lucide-react";
-import { getRoleLabel, matchActiveHostels } from "@/lib/logic";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { BrandMark } from "@/components/ui/BrandMark";
+import {
+  getCurrentMealId,
+  getMealHeadcount,
+  getMealLifetimeStats,
+  getMealRsvpStatus,
+  getRoleLabel,
+  getTodayPulseStats,
+  matchActiveHostels,
+} from "@/lib/logic";
 import { useMessStore } from "@/lib/store";
 
-type LandingTab = "login" | "signup" | "guest";
+type AuthModalTab = "login" | "signup" | "guest";
+
+const IS_NON_PROD = process.env.NODE_ENV !== "production";
 
 export function LandingPage() {
   const {
     state,
+    hydrated,
+    todayName,
+    currentMealType,
+    nowMs,
     loginWithPassword,
     signUpWithInviteCode,
+    createSelfServeHostel,
     enterGuestMode,
     resetDemo,
   } = useMessStore();
 
-  const [activeTab, setActiveTab] = useState<LandingTab>("login");
-  const [showDemoHelper, setShowDemoHelper] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authTab, setAuthTab] = useState<AuthModalTab>("login");
+  const [createHostelOpen, setCreateHostelOpen] = useState(false);
+  const [demoModalOpen, setDemoModalOpen] = useState(false);
+
+  // Create Hostel form state
+  const [newHostelName, setNewHostelName] = useState("");
+  const [newHostelCapacity, setNewHostelCapacity] = useState<number>(120);
+  const [adminFullName, setAdminFullName] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminPassword, setAdminPassword] = useState("");
+  const [createHostelError, setCreateHostelError] = useState<string | null>(
+    null,
+  );
 
   // Login form state
   const [loginEmail, setLoginEmail] = useState("");
@@ -50,12 +75,57 @@ export function LandingPage() {
   const [guestError, setGuestError] = useState<string | null>(null);
   const [guestDisambiguate, setGuestDisambiguate] = useState(false);
 
-  const guestLookup = matchActiveHostels(guestQuery, state.hostels);
-  const showGuestSuggestions =
-    guestQuery.trim().length >= 2 || guestDisambiguate;
-  const visibleGuestSuggestions = showGuestSuggestions
-    ? guestLookup.matches.slice(0, 5)
-    : [];
+  const openAuthModal = (tab: AuthModalTab) => {
+    setAuthTab(tab);
+    setLoginError(null);
+    setSignupError(null);
+    setGuestError(null);
+    setGuestDisambiguate(false);
+    setAuthModalOpen(true);
+  };
+
+  // Live preview strip data (read-only from Hostel A active meal)
+  const previewHostel = state.hostels[0];
+  const previewData = previewHostel
+    ? state.hostelDataById[previewHostel.id]
+    : undefined;
+  const previewMealId = previewData
+    ? getCurrentMealId(previewData.menu, todayName, currentMealType)
+    : null;
+  const previewMeal =
+    previewData && previewMealId
+      ? previewData.menu.find((m) => m.id === previewMealId)
+      : undefined;
+  const previewHc =
+    previewMeal && previewData && previewHostel
+      ? getMealHeadcount(
+          previewMeal.id,
+          previewData.skips,
+          previewHostel.capacity,
+        )
+      : null;
+  const previewRsvp =
+    previewMeal && previewData
+      ? getMealRsvpStatus(
+          previewMeal.day,
+          previewMeal.mealType,
+          todayName,
+          previewData.mealScheduleConfig,
+          hydrated ? nowMs : null,
+        )
+      : null;
+  const previewToday =
+    previewMeal && previewData
+      ? getTodayPulseStats(previewMeal.id, previewData.liveReviews)
+      : null;
+  const previewLifetime =
+    previewMeal && previewData
+      ? getMealLifetimeStats(
+          previewMeal,
+          previewData.feedback,
+          previewData.liveReviews,
+        )
+      : null;
 
   // Live preview of entered invite code
   const normalizedCode = inviteCode.trim().toUpperCase();
@@ -65,14 +135,21 @@ export function LandingPage() {
   const matchedHostel = matchedInvite
     ? state.hostels.find((h) => h.id === matchedInvite.hostelId)
     : undefined;
-
   const showRollField =
     !matchedInvite || matchedInvite.targetRole === "student";
 
-  const handleLoginSubmit = (e: React.FormEvent) => {
+  // Guest active hostel matching
+  const guestLookup = matchActiveHostels(guestQuery, state.hostels);
+  const showGuestSuggestions =
+    guestQuery.trim().length >= 2 || guestDisambiguate;
+  const visibleGuestSuggestions = showGuestSuggestions
+    ? guestLookup.matches.slice(0, 5)
+    : [];
+
+  const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoginError(null);
-    const res = loginWithPassword(loginEmail, loginPassword);
+    const res = await loginWithPassword(loginEmail, loginPassword);
     if (!res.ok) {
       setLoginError(res.error);
     }
@@ -93,193 +170,363 @@ export function LandingPage() {
     }
   };
 
+  const handleGuestSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setGuestError(null);
+    setGuestDisambiguate(false);
+    const trimmed = guestQuery.trim();
+    if (!trimmed) {
+      setGuestError("Please enter a hostel name to continue.");
+      return;
+    }
+    if (guestLookup.exactMatch) {
+      enterGuestMode(guestLookup.exactMatch.id);
+      return;
+    }
+    if (guestLookup.matches.length === 1) {
+      enterGuestMode(guestLookup.matches[0].id);
+      return;
+    }
+    if (guestLookup.matches.length > 1) {
+      setGuestDisambiguate(true);
+      return;
+    }
+    setGuestError(
+      "No active hostel found with that name. Check the spelling and try again.",
+    );
+  };
+
   const handleQuickUseCode = (code: string) => {
     setInviteCode(code);
-    setSignupError(null);
-    setActiveTab("signup");
+    setDemoModalOpen(false);
+    openAuthModal("signup");
+  };
+
+  const handleCreateHostelSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreateHostelError(null);
+    const res = createSelfServeHostel({
+      hostelName: newHostelName,
+      capacity: newHostelCapacity,
+      fullName: adminFullName,
+      email: adminEmail,
+      password: adminPassword,
+    });
+    if (!res.ok) {
+      setCreateHostelError(res.error);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Minimal Brand Header */}
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-900 text-white shadow-xs">
-              <UtensilsCrossed className="h-4 w-4" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-base font-bold tracking-tight text-slate-900">
-                  MessOS
-                </span>
-                <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
-                  Multi-Hostel
-                </span>
-              </div>
-              <p className="text-xs text-slate-500">
-                Opt-Out Headcount, Live Meal Pulse &amp; Inventory-Gated Menus
-              </p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-canvas text-ink-primary flex flex-col">
+      {/* Minimal Sticky Top Navbar (1px bottom hairline) */}
+      <header className="sticky top-0 z-40 border-b border-hairline bg-canvas/95 backdrop-blur">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          <a href="#" className="flex items-center gap-2.5">
+            <BrandMark />
+            <span className="text-sm font-semibold tracking-tight text-ink-primary">
+              MessOS
+            </span>
+          </a>
 
-          <button
-            type="button"
-            onClick={resetDemo}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 cursor-pointer"
+          <nav
+            aria-label="Landing Navigation"
+            className="hidden items-center gap-6 text-xs font-medium text-ink-secondary sm:flex"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            Reset Demo
-          </button>
+            <a
+              href="#how-it-works"
+              className="transition hover:text-ink-primary"
+            >
+              How it works
+            </a>
+            <a href="#hostels" className="transition hover:text-ink-primary">
+              Hostels
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            {IS_NON_PROD && (
+              <button
+                type="button"
+                onClick={() => setDemoModalOpen(true)}
+                className="rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition hover:border-ink-secondary/40 hover:text-ink-primary cursor-pointer"
+              >
+                Demo
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => openAuthModal("login")}
+              className="rounded-full bg-forest px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-forest-hover cursor-pointer"
+            >
+              Log In
+            </button>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:py-12">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-          {/* Left Hero & Value Pillars */}
-          <div className="space-y-6 lg:col-span-6">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">
-              <Sparkles className="h-3.5 w-3.5" />
-              Zero-Waste Hostel Mess Operating System
-            </div>
+      {/* Main Centered Editorial Hero */}
+      <main className="flex-1">
+        <section className="mx-auto max-w-3xl px-4 pt-14 pb-16 text-center sm:px-6 sm:pt-22 sm:pb-20">
+          <div className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface-subtle px-3 py-1 font-mono text-[11px] font-medium tracking-wider text-ink-secondary uppercase">
+            Multi-Hostel Dining OS
+          </div>
 
-            <div className="space-y-3">
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
-                Smarter hostel kitchens powered by real-time student signals.
-              </h1>
-              <p className="text-sm leading-relaxed text-slate-600 sm:text-base">
-                Students default to Eating and opt out before kitchen prep
-                lockout. Mess teams track live plate counts, mid-meal execution
-                alerts, inventory-gated demand, cost-neutral menu swaps, and
-                surplus food broadcasts—isolated cleanly per hostel.
-              </p>
-            </div>
+          <h1 className="mt-6 text-4xl font-semibold tracking-tight text-ink-primary sm:text-5xl sm:leading-[1.1]">
+            Know what&apos;s cooking.
+            <br />
+            Skip the guesswork.
+          </h1>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="text-xs font-bold text-slate-900">
-                  Opt-Out RSVP + Cutoff Timers
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-ink-secondary sm:text-base">
+            Default opt-out headcounts, live kitchen execution ratings, and
+            inventory-gated menu swaps—isolated cleanly for every hostel hall.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => openAuthModal("signup")}
+              className="inline-flex items-center gap-2 rounded-full bg-forest px-5 py-2.5 text-sm font-medium text-white transition hover:bg-forest-hover cursor-pointer"
+            >
+              Join or Sign In
+              <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setCreateHostelError(null);
+                setCreateHostelOpen(true);
+              }}
+              className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-5 py-2.5 text-sm font-medium text-ink-primary transition hover:border-ink-secondary/40 cursor-pointer"
+            >
+              <Building2 className="h-4 w-4 text-forest" />
+              Create Hostel
+            </button>
+          </div>
+
+          {/* Quiet Horizontal Live Preview Strip */}
+          {previewMeal && previewHc && previewRsvp && (
+            <div className="mt-12 rounded-2xl border border-hairline bg-surface p-4 text-left sm:px-5 sm:py-4">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-[#16A34A] dark:text-[#22C55E]">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#16A34A] dark:bg-[#22C55E]" />
+                      Today · {previewMeal.mealType}
+                    </span>
+                    <span className="text-[11px] text-ink-secondary">
+                      {previewHostel?.name}
+                    </span>
+                  </div>
+                  <p className="truncate text-sm font-medium text-ink-primary">
+                    {previewMeal.items.join(" · ")}
+                  </p>
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  Accurate headcounts before prep starts with Admin override
-                  controls.
+
+                <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
+                  <span className="rounded-full border border-hairline bg-surface-subtle px-2.5 py-1 font-mono text-[11px] tabular-nums text-ink-primary">
+                    {previewHc.eating} eating / {previewHc.skipping} skipping
+                  </span>
+
+                  <span
+                    className={`rounded-full border px-2.5 py-1 font-mono text-[11px] tabular-nums ${
+                      previewRsvp.isLocked
+                        ? "border-[#DC2626]/30 bg-[#DC2626]/10 text-[#DC2626] dark:text-[#EF4444]"
+                        : "border-[#16A34A]/30 bg-[#16A34A]/10 text-[#16A34A] dark:text-[#22C55E]"
+                    }`}
+                  >
+                    {previewRsvp.isLocked
+                      ? "Locked"
+                      : previewRsvp.timeRemaining
+                        ? `Closes ${previewRsvp.timeRemaining}`
+                        : `Cutoff ${previewRsvp.cutoffTimeLabel}`}
+                  </span>
+
+                  <span className="rounded-full border border-[#D97706]/30 bg-[#D97706]/10 px-2.5 py-1 font-mono text-[11px] tabular-nums text-[#B45309] dark:text-[#FBBF24]">
+                    ★{" "}
+                    {(
+                      previewToday?.avg ??
+                      previewLifetime?.avg ??
+                      0
+                    ).toFixed(1)}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 1px Hairline Divider + Card-Free 3-Column Editorial Feature Strip */}
+        <section
+          id="how-it-works"
+          className="border-t border-hairline bg-canvas"
+        >
+          <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6 sm:py-16">
+            <div className="grid grid-cols-1 divide-y divide-hairline md:grid-cols-3 md:divide-x md:divide-y-0">
+              <div className="py-6 first:pt-0 md:py-0 md:pr-8">
+                <div className="font-mono text-xs font-medium tabular-nums text-ink-secondary">
+                  01
+                </div>
+                <h2 className="mt-2 text-base font-semibold text-ink-primary">
+                  Live Feedback
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                  Students rate today&apos;s batch alongside a Worth Going
+                  verdict. Mid-meal execution alerts surface cold trays without
+                  distorting long-term menu rankings.
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="text-xs font-bold text-slate-900">
-                  Dual-Rating Kitchen Pulse
+
+              <div className="py-6 md:px-8 md:py-0">
+                <div className="font-mono text-xs font-medium tabular-nums text-ink-secondary">
+                  02
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  Separates Today&apos;s cooking execution from Lifetime dish
-                  preference.
+                <h2 className="mt-2 text-base font-semibold text-ink-primary">
+                  Locked Headcount
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                  Residents default to Eating and tap once to skip before the
+                  prep cutoff. Kitchen teams lock exact plate counts with
+                  real-time Admin overrides.
                 </p>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="text-xs font-bold text-slate-900">
-                  Inventory &amp; Cost-Neutral Balancer
+
+              <div className="py-6 last:pb-0 md:py-0 md:pl-8">
+                <div className="font-mono text-xs font-medium tabular-nums text-ink-secondary">
+                  03
                 </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  Filters dish demand &amp; swaps strictly by In-Stock + Can-Buy
-                  lists.
-                </p>
-              </div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs">
-                <div className="text-xs font-bold text-slate-900">
-                  Invite-Code Security &amp; Auditing
-                </div>
-                <p className="mt-1 text-xs text-slate-500">
-                  Hostel Super Admins audit every Mess Admin in a dedicated
-                  roster.
+                <h2 className="mt-2 text-base font-semibold text-ink-primary">
+                  Surplus Alerts
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+                  Post-meal leftover batches broadcast immediately to student
+                  feeds with approximate portions and pickup cutoffs—then close
+                  in one click when claimed.
                 </p>
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Right Auth & Guest Entry Card */}
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm lg:col-span-6">
-            {/* 3 Entry Mode Tabs */}
-            <div
-              role="tablist"
-              aria-label="Authentication Mode"
-              className="mb-5 grid grid-cols-3 gap-1.5 rounded-xl border border-slate-200 bg-slate-100 p-1"
-            >
+        {/* Quiet Hostels Strip */}
+        <section id="hostels" className="border-t border-hairline">
+          <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+            <div>
+              <h2 className="text-sm font-semibold text-ink-primary">
+                Isolated Multi-Hostel Workspaces
+              </h2>
+              <p className="mt-1 text-xs text-ink-secondary">
+                {state.hostels.length} active dining halls configured with
+                invite-code onboarding and Super Admin roster auditing.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === "login"}
-                onClick={() => {
-                  setActiveTab("login");
-                  setLoginError(null);
-                }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${
-                  activeTab === "login"
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
+                onClick={() => openAuthModal("guest")}
+                className="rounded-full border border-hairline bg-surface px-4 py-1.5 text-xs font-medium text-ink-primary transition hover:border-ink-secondary/40 cursor-pointer"
               >
-                <LogIn className="h-3.5 w-3.5" />
-                Log In
+                Search Hostel as Guest
               </button>
+              {IS_NON_PROD && (
+                <button
+                  type="button"
+                  onClick={resetDemo}
+                  className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-secondary transition hover:text-ink-primary cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset Demo
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* CENTERED AUTHENTICATION MODAL */}
+      {authModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="MessOS Authentication"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAuthModalOpen(false);
+          }}
+        >
+          <div className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-6">
+            <div className="mb-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <BrandMark />
+                <span className="text-sm font-semibold text-ink-primary">
+                  MessOS Access
+                </span>
+              </div>
               <button
                 type="button"
-                role="tab"
-                aria-selected={activeTab === "signup"}
-                onClick={() => {
-                  setActiveTab("signup");
-                  setSignupError(null);
-                }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${
-                  activeTab === "signup"
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
+                onClick={() => setAuthModalOpen(false)}
+                aria-label="Close dialog"
+                className="rounded-lg border border-hairline p-1.5 text-ink-secondary transition hover:text-ink-primary cursor-pointer"
               >
-                <UserPlus className="h-3.5 w-3.5" />
-                Invite Sign Up
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === "guest"}
-                onClick={() => {
-                  setActiveTab("guest");
-                  setGuestError(null);
-                  setGuestDisambiguate(false);
-                }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${
-                  activeTab === "guest"
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <Eye className="h-3.5 w-3.5" />
-                Guest Mode
+                <X className="h-4 w-4" />
               </button>
             </div>
 
-            {/* TAB 1: LOG IN */}
-            {activeTab === "login" && (
-              <form onSubmit={handleLoginSubmit} className="space-y-4">
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    Sign In to Your Hostel
-                  </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Automatically routes you to your role and assigned hostel.
-                  </p>
-                </div>
+            {/* Auth Modal Tabs */}
+            <div
+              role="tablist"
+              aria-label="Authentication Mode"
+              className="mb-5 grid grid-cols-3 gap-1 rounded-xl border border-hairline bg-surface-subtle p-1"
+            >
+              {(
+                [
+                  { id: "login", label: "Log In" },
+                  { id: "signup", label: "Sign Up" },
+                  { id: "guest", label: "Guest" },
+                ] as const
+              ).map((tab) => {
+                const active = authTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => {
+                      setAuthTab(tab.id);
+                      setLoginError(null);
+                      setSignupError(null);
+                      setGuestError(null);
+                      setGuestDisambiguate(false);
+                    }}
+                    className={`rounded-lg px-2 py-1.5 text-xs font-medium transition cursor-pointer ${
+                      active
+                        ? "bg-forest text-white"
+                        : "text-ink-secondary hover:text-ink-primary"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
 
+            {/* TAB 1: LOG IN */}
+            {authTab === "login" && (
+              <form onSubmit={handleLoginSubmit} className="space-y-3.5">
                 {loginError && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800"
+                    className="rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 px-3.5 py-2.5 text-xs font-medium text-[#DC2626] dark:text-[#EF4444]"
                   >
                     {loginError}
                   </div>
                 )}
 
                 <label className="block text-xs">
-                  <span className="mb-1 block font-semibold text-slate-700">
+                  <span className="mb-1 block font-medium text-ink-secondary">
                     Email
                   </span>
                   <input
@@ -288,12 +535,12 @@ export function LandingPage() {
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="you@messos.app"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+                    className="w-full rounded-xl border border-hairline bg-canvas px-3.5 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                   />
                 </label>
 
                 <label className="block text-xs">
-                  <span className="mb-1 block font-semibold text-slate-700">
+                  <span className="mb-1 block font-medium text-ink-secondary">
                     Password
                   </span>
                   <input
@@ -302,13 +549,13 @@ export function LandingPage() {
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="Enter password"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+                    className="w-full rounded-xl border border-hairline bg-canvas px-3.5 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                   />
                 </label>
 
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-sm font-medium text-white transition hover:bg-forest-hover cursor-pointer"
                 >
                   Log In
                   <ArrowRight className="h-4 w-4" />
@@ -316,96 +563,86 @@ export function LandingPage() {
               </form>
             )}
 
-            {/* TAB 2: SIGN UP WITH INVITE CODE */}
-            {activeTab === "signup" && (
+            {/* TAB 2: JOIN WITH CODE */}
+            {authTab === "signup" && (
               <form
                 onSubmit={handleSignUpSubmit}
                 noValidate
-                className="space-y-3.5"
+                className="space-y-3"
               >
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    Sign Up with Hostel Invite Code
-                  </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Your invite code permanently binds your account to a hostel
-                    and role. 1 email = 1 account.
-                  </p>
-                </div>
-
                 {signupError && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800"
+                    className="rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 px-3.5 py-2.5 text-xs font-medium text-[#DC2626] dark:text-[#EF4444]"
                   >
                     {signupError}
                   </div>
                 )}
 
                 <label className="block text-xs">
-                  <span className="mb-1 block font-semibold text-slate-700">
-                    Full Name <span className="text-rose-600">*</span>
+                  <span className="mb-1 block font-medium text-ink-secondary">
+                    Full Name <span className="text-[#DC2626]">*</span>
                   </span>
                   <input
                     type="text"
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="e.g., Rohan Deshmukh"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+                    className="w-full rounded-xl border border-hairline bg-canvas px-3.5 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                   />
                 </label>
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="block text-xs">
-                    <span className="mb-1 block font-semibold text-slate-700">
-                      Email <span className="text-rose-600">*</span>
+                    <span className="mb-1 block font-medium text-ink-secondary">
+                      Email <span className="text-[#DC2626]">*</span>
                     </span>
                     <input
                       type="email"
                       value={signupEmail}
                       onChange={(e) => setSignupEmail(e.target.value)}
                       placeholder="name@college.edu"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+                      className="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                     />
                   </label>
 
                   <label className="block text-xs">
-                    <span className="mb-1 block font-semibold text-slate-700">
-                      Password <span className="text-rose-600">*</span>
+                    <span className="mb-1 block font-medium text-ink-secondary">
+                      Password <span className="text-[#DC2626]">*</span>
                     </span>
                     <input
                       type="password"
                       value={signupPassword}
                       onChange={(e) => setSignupPassword(e.target.value)}
-                      placeholder="Min 4 characters"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+                      placeholder="Min 4 chars"
+                      className="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                     />
                   </label>
                 </div>
 
                 <label className="block text-xs">
-                  <span className="mb-1 block font-semibold text-slate-700">
-                    Invite Code <span className="text-rose-600">*</span>
+                  <span className="mb-1 block font-medium text-ink-secondary">
+                    Invite Code <span className="text-[#DC2626]">*</span>
                   </span>
                   <input
                     type="text"
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
-                    placeholder="e.g., NORTH-STU-2026 or NORTH-ADM-2026"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm uppercase text-slate-900 placeholder:normal-case placeholder:font-sans placeholder:text-slate-400 outline-none focus:border-slate-900"
+                    placeholder="e.g., NORTH-STU-2026"
+                    className="w-full rounded-xl border border-hairline bg-canvas px-3.5 py-2 font-mono text-sm uppercase text-ink-primary placeholder:normal-case placeholder:font-sans placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                   />
                   {normalizedCode && (
                     <div className="mt-1.5">
                       {matchedInvite &&
                       matchedInvite.active &&
                       matchedInvite.usedCount < matchedInvite.maxUses ? (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#16A34A]/30 bg-[#16A34A]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#15803D] dark:text-[#4ADE80]">
                           <ShieldCheck className="h-3 w-3" />
-                          Valid: {matchedHostel?.name ?? matchedInvite.hostelId}{" "}
-                          · {getRoleLabel(matchedInvite.targetRole)}
+                          {matchedHostel?.name ?? matchedInvite.hostelId} ·{" "}
+                          {getRoleLabel(matchedInvite.targetRole)}
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+                        <span className="inline-flex items-center rounded-full border border-[#D97706]/30 bg-[#D97706]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#B45309] dark:text-[#FBBF24]">
                           {matchedInvite
                             ? "Code inactive or usage limit reached"
                             : "Unrecognized invite code"}
@@ -417,7 +654,7 @@ export function LandingPage() {
 
                 {showRollField && (
                   <label className="block text-xs">
-                    <span className="mb-1 block font-semibold text-slate-700">
+                    <span className="mb-1 block font-medium text-ink-secondary">
                       Roll Number (optional, for students)
                     </span>
                     <input
@@ -425,66 +662,33 @@ export function LandingPage() {
                       value={rollNumber}
                       onChange={(e) => setRollNumber(e.target.value)}
                       placeholder="e.g., 24CS145"
-                      className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+                      className="w-full rounded-xl border border-hairline bg-canvas px-3.5 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                     />
                   </label>
                 )}
 
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-sm font-medium text-white transition hover:bg-forest-hover cursor-pointer"
                 >
-                  Create Account &amp; Enter Dashboard
+                  Create Account &amp; Enter
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </form>
             )}
 
-            {/* TAB 3: BROWSE AS GUEST (VIEW-ONLY) */}
-            {activeTab === "guest" && (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setGuestError(null);
-                  setGuestDisambiguate(false);
-                  const trimmed = guestQuery.trim();
-                  if (!trimmed) {
-                    setGuestError("Please enter a hostel name to continue.");
-                    return;
-                  }
-                  if (guestLookup.exactMatch) {
-                    enterGuestMode(guestLookup.exactMatch.id);
-                    return;
-                  }
-                  if (guestLookup.matches.length === 1) {
-                    enterGuestMode(guestLookup.matches[0].id);
-                    return;
-                  }
-                  if (guestLookup.matches.length > 1) {
-                    setGuestDisambiguate(true);
-                    return;
-                  }
-                  setGuestError(
-                    "No active hostel found with that name. Check the spelling and try again.",
-                  );
-                }}
-                className="space-y-4"
-              >
-                <div>
-                  <h2 className="text-base font-bold text-slate-900">
-                    Browse as Guest (View-Only)
-                  </h2>
-                  <p className="mt-0.5 text-xs text-slate-500">
-                    Enter your hostel&apos;s name to inspect its weekly menu,
-                    macro estimates, and announcements. Interactive RSVP,
-                    ratings, and suggestions are disabled.
-                  </p>
-                </div>
+            {/* TAB 3: GUEST VIEW (TEXT LOOKUP) */}
+            {authTab === "guest" && (
+              <form onSubmit={handleGuestSubmit} className="space-y-3.5">
+                <p className="text-xs leading-relaxed text-ink-secondary">
+                  Enter an active hostel name to view its weekly menu, macro
+                  ranges, and notices in read-only mode.
+                </p>
 
                 {guestError && (
                   <div
                     role="alert"
-                    className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-800"
+                    className="rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 px-3.5 py-2.5 text-xs font-medium text-[#DC2626] dark:text-[#EF4444]"
                   >
                     {guestError}
                   </div>
@@ -493,7 +697,7 @@ export function LandingPage() {
                 {guestDisambiguate && guestLookup.matches.length > 1 && (
                   <div
                     role="status"
-                    className="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900"
+                    className="rounded-xl border border-[#D97706]/30 bg-[#D97706]/10 px-3.5 py-2.5 text-xs font-medium text-[#B45309] dark:text-[#FBBF24]"
                   >
                     Multiple hostels match &ldquo;{guestQuery.trim()}&rdquo;.
                     Select one below or type a more specific name.
@@ -501,7 +705,7 @@ export function LandingPage() {
                 )}
 
                 <label className="block text-xs">
-                  <span className="mb-1 block font-semibold text-slate-700">
+                  <span className="mb-1 block font-medium text-ink-secondary">
                     Hostel Name
                   </span>
                   <input
@@ -513,13 +717,13 @@ export function LandingPage() {
                       setGuestDisambiguate(false);
                     }}
                     placeholder="Enter hostel name, e.g. North Hall"
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 outline-none focus:border-slate-900"
+                    className="w-full rounded-xl border border-hairline bg-canvas px-3.5 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                   />
                 </label>
 
                 {visibleGuestSuggestions.length > 0 && (
-                  <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-2">
-                    <div className="px-1.5 text-[11px] font-semibold text-slate-500">
+                  <div className="space-y-1.5 rounded-xl border border-hairline bg-surface-subtle p-2">
+                    <div className="px-1.5 text-[11px] font-medium text-ink-secondary">
                       Matching active hostels ({visibleGuestSuggestions.length})
                     </div>
                     {visibleGuestSuggestions.map((hostel) => (
@@ -527,25 +731,30 @@ export function LandingPage() {
                         key={hostel.id}
                         type="button"
                         onClick={() => enterGuestMode(hostel.id)}
-                        className="flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-left transition hover:border-slate-400 hover:bg-slate-50 cursor-pointer"
+                        className="flex w-full items-center justify-between rounded-lg border border-hairline bg-surface px-3 py-2 text-left transition hover:border-forest cursor-pointer"
                       >
                         <div className="flex items-center gap-2">
-                          <Building2 className="h-3.5 w-3.5 text-slate-600" />
-                          <span className="text-xs font-bold text-slate-900">
+                          <Building2 className="h-3.5 w-3.5 text-ink-secondary" />
+                          <span className="text-xs font-semibold text-ink-primary">
                             {hostel.name}
                           </span>
                         </div>
-                        <span className="text-[11px] text-slate-500">
-                          {hostel.capacity} students →
+                        <span className="font-mono text-[11px] tabular-nums text-ink-secondary">
+                          {hostel.capacity} →
                         </span>
                       </button>
                     ))}
                   </div>
                 )}
 
+                <div className="flex items-center gap-1.5 text-[11px] text-ink-secondary">
+                  <Lock className="h-3 w-3 shrink-0" />
+                  Read-only: Meal status, ratings, and suggestions remain disabled.
+                </div>
+
                 <button
                   type="submit"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-sm font-medium text-white transition hover:bg-forest-hover cursor-pointer"
                 >
                   <Eye className="h-4 w-4" />
                   Browse as Guest
@@ -554,136 +763,267 @@ export function LandingPage() {
             )}
           </div>
         </div>
+      )}
 
-        {/* Collapsible Demo Quick-Login Helper */}
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <button
-            type="button"
-            onClick={() => setShowDemoHelper((v) => !v)}
-            className="flex w-full items-center justify-between px-5 py-3.5 text-left cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              <KeyRound className="h-4 w-4 text-slate-700" />
-              <span className="text-sm font-bold text-slate-900">
-                Demo Quick-Login &amp; Invite Codes Helper
-              </span>
-              <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
-                Dev Testing
-              </span>
-            </div>
-            {showDemoHelper ? (
-              <ChevronUp className="h-4 w-4 text-slate-500" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-slate-500" />
-            )}
-          </button>
-
-          {showDemoHelper && (
-            <div className="grid grid-cols-1 gap-6 border-t border-slate-200 p-5 lg:grid-cols-2">
-              {/* Seeded Accounts */}
-              <div>
-                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-700">
-                  Seeded Accounts (1-Click Sign In)
-                </h3>
-                <div className="space-y-2">
-                  {state.users.map((u) => {
-                    const hostelName = u.hostelId
-                      ? state.hostels.find((h) => h.id === u.hostelId)?.name ??
-                        u.hostelId
-                      : "All Hostels";
-                    return (
-                      <div
-                        key={u.id}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"
-                      >
-                        <div>
-                          <div className="font-bold text-slate-900">
-                            {u.fullName}{" "}
-                            <span className="font-medium text-slate-500">
-                              ({getRoleLabel(u.role)})
-                            </span>
-                            {u.status === "suspended" && (
-                              <span className="ml-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">
-                                Suspended
-                              </span>
-                            )}
-                          </div>
-                          <div className="text-[11px] text-slate-500">
-                            {u.email} • pw:{" "}
-                            <code className="font-mono text-slate-700">
-                              {u.password}
-                            </code>{" "}
-                            • {hostelName}
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => {
-                            const res = loginWithPassword(u.email, u.password);
-                            if (!res.ok) {
-                              setActiveTab("login");
-                              setLoginEmail(u.email);
-                              setLoginError(res.error);
-                            }
-                          }}
-                          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-800 transition hover:bg-slate-100 cursor-pointer"
-                        >
-                          Sign In
-                        </button>
-                      </div>
-                    );
-                  })}
+      {/* SELF-SERVE CREATE HOSTEL MODAL */}
+      {createHostelOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Create Hostel"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCreateHostelOpen(false);
+          }}
+        >
+          <div className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-6">
+            <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
+              <div className="flex items-center gap-2">
+                <Building2 className="h-4 w-4 text-forest" />
+                <div>
+                  <h2 className="text-sm font-semibold text-ink-primary">
+                    Create a Hostel Workspace
+                  </h2>
+                  <p className="text-[11px] text-ink-secondary">
+                    Provisions an isolated hostel &amp; Hostel Super Admin
+                    account.
+                  </p>
                 </div>
               </div>
+              <button
+                type="button"
+                onClick={() => setCreateHostelOpen(false)}
+                aria-label="Close create hostel dialog"
+                className="rounded-lg border border-hairline p-1.5 text-ink-secondary transition hover:text-ink-primary cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-              {/* Active Invite Codes */}
-              <div>
-                <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-700">
-                  Seeded Invite Codes (Click to Pre-Fill Sign Up)
-                </h3>
-                <div className="space-y-2">
-                  {state.inviteCodes.map((ic) => {
-                    const hostelName =
-                      state.hostels.find((h) => h.id === ic.hostelId)?.name ??
-                      ic.hostelId;
-                    const usable = ic.active && ic.usedCount < ic.maxUses;
-                    return (
-                      <div
-                        key={ic.code}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <code className="font-mono font-bold text-slate-900">
-                              {ic.code}
-                            </code>
-                            <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-700">
-                              {getRoleLabel(ic.targetRole)}
-                            </span>
-                          </div>
-                          <div className="text-[11px] text-slate-500">
-                            {hostelName} • Uses: {ic.usedCount}/{ic.maxUses} •{" "}
-                            {usable ? "Active" : "Exhausted / Inactive"}
-                          </div>
-                        </div>
-
-                        <button
-                          type="button"
-                          onClick={() => handleQuickUseCode(ic.code)}
-                          className="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-slate-800 cursor-pointer"
-                        >
-                          Use Code
-                        </button>
-                      </div>
-                    );
-                  })}
+            <form
+              onSubmit={handleCreateHostelSubmit}
+              noValidate
+              className="space-y-3"
+            >
+              {createHostelError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 px-3.5 py-2.5 text-xs font-medium text-[#DC2626] dark:text-[#EF4444]"
+                >
+                  {createHostelError}
                 </div>
+              )}
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
+                <label className="block text-xs sm:col-span-8">
+                  <span className="mb-1 block font-medium text-ink-secondary">
+                    Hostel Name <span className="text-[#DC2626]">*</span>
+                  </span>
+                  <input
+                    type="text"
+                    value={newHostelName}
+                    onChange={(e) => setNewHostelName(e.target.value)}
+                    placeholder="e.g., Hostel C — East Wing"
+                    className="w-full rounded-xl border border-hairline bg-canvas px-3.5 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
+                  />
+                </label>
+
+                <label className="block text-xs sm:col-span-4">
+                  <span className="mb-1 block font-medium text-ink-secondary">
+                    Capacity
+                  </span>
+                  <input
+                    type="number"
+                    min={10}
+                    max={2000}
+                    value={newHostelCapacity}
+                    onChange={(e) =>
+                      setNewHostelCapacity(
+                        Number.parseInt(e.target.value, 10) || 120,
+                      )
+                    }
+                    className="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 font-mono text-sm tabular-nums text-ink-primary outline-none focus:border-forest"
+                  />
+                </label>
+              </div>
+
+              <label className="block text-xs">
+                <span className="mb-1 block font-medium text-ink-secondary">
+                  Your Full Name <span className="text-[#DC2626]">*</span>
+                </span>
+                <input
+                  type="text"
+                  value={adminFullName}
+                  onChange={(e) => setAdminFullName(e.target.value)}
+                  placeholder="e.g., Meera Kulkarni"
+                  className="w-full rounded-xl border border-hairline bg-canvas px-3.5 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
+                />
+              </label>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label className="block text-xs">
+                  <span className="mb-1 block font-medium text-ink-secondary">
+                    Admin Email <span className="text-[#DC2626]">*</span>
+                  </span>
+                  <input
+                    type="email"
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
+                    placeholder="warden@hostel.edu"
+                    className="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
+                  />
+                </label>
+
+                <label className="block text-xs">
+                  <span className="mb-1 block font-medium text-ink-secondary">
+                    Password <span className="text-[#DC2626]">*</span>
+                  </span>
+                  <input
+                    type="password"
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    placeholder="Min 4 chars"
+                    className="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
+                  />
+                </label>
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-forest px-4 py-2.5 text-sm font-medium text-white transition hover:bg-forest-hover cursor-pointer"
+              >
+                Create Hostel &amp; Open Workspace
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* DEMO QUICK-LOGIN & INVITE CODES MODAL */}
+      {IS_NON_PROD && demoModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Demo Quick-Login"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDemoModalOpen(false);
+          }}
+        >
+          <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-hairline bg-surface p-6">
+            <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
+              <div className="flex items-center gap-2">
+                <KeyRound className="h-4 w-4 text-forest" />
+                <h2 className="text-sm font-semibold text-ink-primary">
+                  Demo Quick-Login &amp; Invite Codes
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDemoModalOpen(false)}
+                aria-label="Close demo dialog"
+                className="rounded-lg border border-hairline p-1.5 text-ink-secondary transition hover:text-ink-primary cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+              <div className="space-y-2">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                  Seeded Accounts
+                </h3>
+                {state.users.map((u) => {
+                  const hostelName = u.hostelId
+                    ? state.hostels.find((h) => h.id === u.hostelId)?.name ??
+                      u.hostelId
+                    : "All Hostels";
+                  return (
+                    <div
+                      key={u.id}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface-subtle px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-ink-primary">
+                          {u.fullName}{" "}
+                          <span className="font-normal text-ink-secondary">
+                            · {getRoleLabel(u.role)}
+                          </span>
+                        </div>
+                        <div className="truncate font-mono text-[11px] text-ink-secondary">
+                          {u.email} / {u.password}
+                        </div>
+                        <div className="text-[10px] text-ink-secondary">
+                          {hostelName}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const res = await loginWithPassword(
+                            u.email,
+                            u.password,
+                          );
+                          if (!res.ok) {
+                            setDemoModalOpen(false);
+                            setLoginEmail(u.email);
+                            openAuthModal("login");
+                            setLoginError(res.error);
+                          }
+                        }}
+                        className="shrink-0 rounded-lg border border-hairline bg-surface px-2.5 py-1 text-[11px] font-medium text-ink-primary transition hover:border-forest cursor-pointer"
+                      >
+                        Sign In
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+
+              <div className="space-y-2">
+                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                  Seeded Invite Codes
+                </h3>
+                {state.inviteCodes.map((ic) => {
+                  const hostelName =
+                    state.hostels.find((h) => h.id === ic.hostelId)?.name ??
+                    ic.hostelId;
+                  const usable = ic.active && ic.usedCount < ic.maxUses;
+                  return (
+                    <div
+                      key={ic.code}
+                      className="flex items-center justify-between gap-2 rounded-xl border border-hairline bg-surface-subtle px-3 py-2 text-xs"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <code className="font-mono font-semibold text-ink-primary">
+                            {ic.code}
+                          </code>
+                          <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 text-[10px] text-ink-secondary">
+                            {getRoleLabel(ic.targetRole)}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 font-mono text-[10px] tabular-nums text-ink-secondary">
+                          {hostelName} · {ic.usedCount}/{ic.maxUses} used ·{" "}
+                          {usable ? "Active" : "Inactive"}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleQuickUseCode(ic.code)}
+                        className="shrink-0 rounded-lg bg-forest px-2.5 py-1 text-[11px] font-medium text-white transition hover:bg-forest-hover cursor-pointer"
+                      >
+                        Use Code
+                      </button>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          )}
-        </section>
-      </main>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

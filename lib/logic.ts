@@ -77,6 +77,66 @@ export function formatMinutesTo12h(totalMinutes: number): string {
   return `${h12}:${String(mins).padStart(2, "0")} ${period}`;
 }
 
+export function formatMinutesTo24h(totalMinutes: number): string {
+  const normalized = ((totalMinutes % 1440) + 1440) % 1440;
+  const h24 = Math.floor(normalized / 60);
+  const mins = normalized % 60;
+  return `${String(h24).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+}
+
+export function to12hParts(hhmm24: string): {
+  timeText: string;
+  period: "AM" | "PM";
+} {
+  const total = parseTimeToMinutes(hhmm24);
+  const h24 = Math.floor(total / 60);
+  const mins = total % 60;
+  const period: "AM" | "PM" = h24 >= 12 ? "PM" : "AM";
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return {
+    timeText: `${h12}:${String(mins).padStart(2, "0")}`,
+    period,
+  };
+}
+
+export function parse12hTimeInput(
+  rawText: string,
+  fallbackPeriod: "AM" | "PM",
+):
+  | { ok: true; hhmm24: string; period: "AM" | "PM"; label12h: string }
+  | { ok: false; error: string } {
+  const cleaned = rawText.trim();
+  const match = /^(\d{1,2}):(\d{2})(?:\s*(AM|PM))?$/i.exec(cleaned);
+  if (!match) {
+    return {
+      ok: false,
+      error: "Enter a valid 12-hour time like 6:30 or 11:45.",
+    };
+  }
+
+  const hour12 = Number.parseInt(match[1], 10);
+  const minute = Number.parseInt(match[2], 10);
+  if (hour12 < 1 || hour12 > 12 || minute < 0 || minute > 59) {
+    return {
+      ok: false,
+      error: "Hours must be 1–12 and minutes must be 00–59.",
+    };
+  }
+
+  const period: "AM" | "PM" = match[3]
+    ? (match[3].toUpperCase() as "AM" | "PM")
+    : fallbackPeriod;
+
+  let hour24 = hour12 % 12;
+  if (period === "PM") {
+    hour24 += 12;
+  }
+
+  const hhmm24 = `${String(hour24).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+  const label12h = `${hour12}:${String(minute).padStart(2, "0")} ${period}`;
+  return { ok: true, hhmm24, period, label12h };
+}
+
 export function formatCountdown(minutesRemaining: number): string {
   if (minutesRemaining <= 1) return "< 1m";
   const hrs = Math.floor(minutesRemaining / 60);
@@ -87,9 +147,9 @@ export function formatCountdown(minutesRemaining: number): string {
 }
 
 /**
- * Computes dynamic Opt-Out RSVP lock status & live countdown for a meal.
+ * Computes dynamic Meal Status lock state & live countdown for a meal.
  * Future days remain open until their cutoff approaches; today respects
- * Admin manualOverride ("auto" | "force_locked" | "force_open") and clock.
+ * Admin custom cutoff time, manualOverride, and clock.
  */
 export function getMealRsvpStatus(
   mealDay: DayName,
@@ -100,8 +160,11 @@ export function getMealRsvpStatus(
 ): MealRsvpStatus {
   const cfg = scheduleConfig[mealType];
   const startMinutes = parseTimeToMinutes(cfg.startTime);
-  const cutoffMinutes = startMinutes - cfg.cutoffMinutesBefore;
+  const cutoffMinutes = cfg.cutoffTimeOverride
+    ? parseTimeToMinutes(cfg.cutoffTimeOverride)
+    : startMinutes - cfg.cutoffMinutesBefore;
   const cutoffTimeLabel = formatMinutesTo12h(cutoffMinutes);
+  const cutoffTime24h = formatMinutesTo24h(cutoffMinutes);
   const isToday = mealDay === todayName;
 
   if (!isToday) {
@@ -109,6 +172,7 @@ export function getMealRsvpStatus(
       isLocked: false,
       isToday: false,
       cutoffTimeLabel,
+      cutoffTime24h,
       timeRemaining: null,
       override: cfg.manualOverride,
       lockReason: "future-day",
@@ -120,6 +184,7 @@ export function getMealRsvpStatus(
       isLocked: true,
       isToday: true,
       cutoffTimeLabel,
+      cutoffTime24h,
       timeRemaining: null,
       override: "force_locked",
       lockReason: "admin-locked",
@@ -131,6 +196,7 @@ export function getMealRsvpStatus(
       isLocked: false,
       isToday: true,
       cutoffTimeLabel,
+      cutoffTime24h,
       timeRemaining: null,
       override: "force_open",
       lockReason: "admin-open",
@@ -142,6 +208,7 @@ export function getMealRsvpStatus(
       isLocked: false,
       isToday: true,
       cutoffTimeLabel,
+      cutoffTime24h,
       timeRemaining: null,
       override: "auto",
       lockReason: "open-timer",
@@ -157,6 +224,7 @@ export function getMealRsvpStatus(
       isLocked: true,
       isToday: true,
       cutoffTimeLabel,
+      cutoffTime24h,
       timeRemaining: null,
       override: "auto",
       lockReason: "auto-cutoff",
@@ -167,6 +235,7 @@ export function getMealRsvpStatus(
     isLocked: false,
     isToday: true,
     cutoffTimeLabel,
+    cutoffTime24h,
     timeRemaining: formatCountdown(diffMinutes),
     override: "auto",
     lockReason: "open-timer",
@@ -359,13 +428,16 @@ export function getRoleLabel(role: UserRole): string {
 }
 
 export function formatJoinedTimestamp(date: Date = new Date()): string {
-  return date.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return date
+    .toLocaleString("en-IN", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    })
+    .replace(/\b(am|pm)\b/gi, (m) => m.toUpperCase());
 }
 
 export function generateInviteCodeString(

@@ -12,15 +12,15 @@ export function Toast() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed right-4 bottom-4 z-50 flex max-w-sm items-center gap-2.5 rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg ring-1 ring-white/10"
+      className="fixed right-4 bottom-4 z-50 flex max-w-sm items-center gap-2.5 rounded-xl border border-hairline bg-surface px-4 py-3 text-xs font-medium text-ink-primary shadow-sm"
     >
-      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+      <CheckCircle2 className="h-4 w-4 shrink-0 text-[#16A34A] dark:text-[#22C55E]" />
       <span className="flex-1">{toastMessage}</span>
       <button
         type="button"
         onClick={dismissToast}
         aria-label="Dismiss notification"
-        className="rounded p-0.5 text-slate-400 hover:text-white cursor-pointer"
+        className="rounded p-0.5 text-ink-secondary hover:text-ink-primary cursor-pointer"
       >
         <X className="h-3.5 w-3.5" />
       </button>

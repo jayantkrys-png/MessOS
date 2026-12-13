@@ -1,24 +1,56 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f5f8f6;
+  --hairline: #e2e8e3;
+  --ink-primary: #141a16;
+  --ink-secondary: #5a665e;
+  --forest: #14532d;
+  --forest-hover: #0f4022;
+}
+
+.dark {
+  --canvas: #0b0f0d;
+  --surface: #121815;
+  --surface-subtle: #18211c;
+  --hairline: #232e28;
+  --ink-primary: #f2f6f4;
+  --ink-secondary: #9aa8a0;
+  --forest: #1f7a4c;
+  --forest-hover: #258d58;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-hairline: var(--hairline);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-forest: var(--forest);
+  --color-forest-hover: var(--forest-hover);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+html {
+  scroll-behavior: smooth;
 }
 
-/* Subtle custom scrollbar for horizontal day pills on mobile & inventory lists */
+body {
+  background-color: var(--canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-geist-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle scrollbar hiding for horizontal tab/day rails */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

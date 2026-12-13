@@ -23,6 +23,7 @@ import {
 } from "@/data/seed";
 import {
   formatJoinedTimestamp,
+  formatMinutesTo12h,
   generateInviteCodeString,
   getCurrentMealId,
   getCurrentMealType,
@@ -30,6 +31,7 @@ import {
   getTodayName,
   inferCostTier,
   norm,
+  parseTimeToMinutes,
 } from "@/lib/logic";
 import type {
   AdminTab,
@@ -68,7 +70,7 @@ function createDefaultState(
       "hostel-a": buildHostelAData(hostelAMealId),
       "hostel-b": buildHostelBData(hostelBMealId),
     },
-    adminTab: "headcount",
+    adminTab: "live_ops",
     selectedDay: day,
     adminDay: day,
   };
@@ -93,7 +95,21 @@ function loadClientSnapshot(): MessState {
         Array.isArray(parsed.inviteCodes) &&
         parsed.hostelDataById
       ) {
-        clientSnapshot = parsed;
+        const sanitizedUsers = parsed.users.filter(
+          (u) => u.id !== "usr-owner-jayant",
+        );
+        const migrated: MessState = {
+          ...parsed,
+          users: sanitizedUsers,
+        };
+        if (sanitizedUsers.length !== parsed.users.length) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+          } catch {
+            // Ignore storage quota / sandbox restrictions
+          }
+        }
+        clientSnapshot = migrated;
         return clientSnapshot;
       }
     }
@@ -216,7 +232,7 @@ interface MessContextValue {
   isSuspendedSession: boolean;
 
   // Auth & Navigation
-  loginWithPassword: (email: string, password: string) => ActionResult;
+  loginWithPassword: (email: string, password: string) => Promise<ActionResult>;
   signUpWithInviteCode: (input: SignUpInput) => ActionResult;
   enterGuestMode: (hostelId: string) => void;
   logout: () => void;
@@ -272,6 +288,13 @@ interface MessContextValue {
     name: string;
     capacity: number;
   }) => ActionResult<{ setupCode: string; hostelId: string }>;
+  createSelfServeHostel: (input: {
+    hostelName: string;
+    capacity: number;
+    fullName: string;
+    email: string;
+    password: string;
+  }) => ActionResult<{ hostelId: string; setupCode: string }>;
   inspectHostel: (hostelId: string, view: "student" | "admin") => void;
   exitInspectHostel: () => void;
 
@@ -412,16 +435,69 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
 
   // Auth Actions
   const loginWithPassword = useCallback(
-    (rawEmail: string, rawPassword: string): ActionResult => {
+    async (rawEmail: string, rawPassword: string): Promise<ActionResult> => {
       const email = norm(rawEmail);
       const password = String(rawPassword ?? "");
       if (!email || !password) {
         return { ok: false, error: "Email and password are required." };
       }
 
+      // 1. Verify server-configured platform_owner credentials (.env.local / host env vars)
+      try {
+        const res = await fetch("/api/auth/owner-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          matched?: boolean;
+          error?: string;
+          owner?: { id: string; fullName: string; email: string };
+        };
+        if (data.ok && data.owner) {
+          const ownerUser: UserAccount = {
+            id: data.owner.id,
+            fullName: data.owner.fullName,
+            email: data.owner.email,
+            password: "",
+            role: "platform_owner",
+            hostelId: null,
+            status: "active",
+            joinedViaCode: "SYSTEM-ROOT",
+            joinedAt: "2026-08-01, 09:00 AM",
+          };
+          const today = getTodayName();
+          setStoreState((prev) => {
+            const withoutDupes = prev.users.filter(
+              (u) => norm(u.email) !== norm(ownerUser.email),
+            );
+            return {
+              ...prev,
+              users: [ownerUser, ...withoutDupes],
+              session: { mode: "authenticated", userId: ownerUser.id },
+              adminTab: "live_ops",
+              selectedDay: today,
+              adminDay: today,
+            };
+          });
+          showToast(`Signed in as ${ownerUser.fullName}.`);
+          return { ok: true };
+        }
+        if (data.matched) {
+          return {
+            ok: false,
+            error: data.error || "Invalid email or password.",
+          };
+        }
+      } catch {
+        // Fall through to local store accounts if route is unavailable
+      }
+
+      // 2. Check local client accounts
       const current = loadClientSnapshot();
       const user = current.users.find((u) => norm(u.email) === email);
-      if (!user || user.password !== password) {
+      if (!user || !user.password || user.password !== password) {
         return { ok: false, error: "Invalid email or password." };
       }
 
@@ -433,7 +509,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
       setStoreState((prev) => ({
         ...prev,
         session: { mode: "authenticated", userId: user.id },
-        adminTab: "headcount",
+        adminTab: "live_ops",
         selectedDay: today,
         adminDay: today,
       }));
@@ -523,7 +599,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
           c.code === invite.code ? { ...c, usedCount: c.usedCount + 1 } : c,
         ),
         session: { mode: "authenticated", userId: newUserId },
-        adminTab: "headcount",
+        adminTab: "live_ops",
         selectedDay: today,
         adminDay: today,
       }));
@@ -571,7 +647,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
   const toggleRsvp = useCallback(
     (mealId: string) => {
       if (isReadOnlyGuest || !currentUser || isSuspendedSession) {
-        showToast("Sign in with your hostel invite code to RSVP.");
+        showToast("Sign in with your hostel invite code to update your meal status.");
         return;
       }
 
@@ -590,7 +666,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
 
           if (rsvpStatus.isLocked) {
             showToast(
-              "RSVP is locked for this meal — kitchen prep has started.",
+              "Meal status is locked — kitchen prep has started.",
             );
             return data;
           }
@@ -708,11 +784,11 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
                   }
                 : r,
             );
-            showToast(`Updated your ${input.rating}★ Live Meal Pulse review.`);
+            showToast(`Updated your ${input.rating}★ Live Feedback.`);
             return { ...data, liveReviews: updatedReviews };
           }
 
-          showToast(`Posted ${input.rating}★ Live Meal Pulse review.`);
+          showToast(`Posted ${input.rating}★ Live Feedback.`);
           return {
             ...data,
             liveReviews: [
@@ -804,9 +880,19 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
       setStoreState((prev) =>
         updateActiveHostelData(prev, (data) => {
           const current = data.mealScheduleConfig[mealType];
+          const clearingCustomTime =
+            (patch.startTime !== undefined ||
+              patch.cutoffMinutesBefore !== undefined) &&
+            patch.cutoffTimeOverride === undefined;
+
           const nextItem: MealScheduleConfigItem = {
             ...current,
             ...patch,
+            cutoffTimeOverride: clearingCustomTime
+              ? undefined
+              : patch.cutoffTimeOverride !== undefined
+                ? patch.cutoffTimeOverride
+                : current.cutoffTimeOverride,
             cutoffMinutesBefore:
               patch.cutoffMinutesBefore !== undefined
                 ? Math.max(0, Math.min(720, patch.cutoffMinutesBefore))
@@ -822,12 +908,17 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         }),
       );
 
-      if (patch.manualOverride === "force_locked") {
-        showToast(`${mealType} RSVP force-locked for kitchen prep.`);
+      if (patch.cutoffTimeOverride) {
+        const label = formatMinutesTo12h(
+          parseTimeToMinutes(patch.cutoffTimeOverride),
+        );
+        showToast(`${mealType} cutoff time set to ${label}.`);
+      } else if (patch.manualOverride === "force_locked") {
+        showToast(`${mealType} headcount locked for kitchen prep.`);
       } else if (patch.manualOverride === "force_open") {
-        showToast(`${mealType} RSVP reopened by Admin.`);
+        showToast(`${mealType} meal status reopened by Admin.`);
       } else if (patch.manualOverride === "auto") {
-        showToast(`${mealType} RSVP returned to Auto Timer.`);
+        showToast(`${mealType} set to Auto Cutoff.`);
       } else {
         showToast(`Updated ${mealType} cutoff schedule.`);
       }
@@ -1340,6 +1431,122 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
     [currentUser, showToast],
   );
 
+  // Self-Serve Hostel Creation from Landing Page (provisions hostel + Hostel Super Admin)
+  const createSelfServeHostel = useCallback(
+    (input: {
+      hostelName: string;
+      capacity: number;
+      fullName: string;
+      email: string;
+      password: string;
+    }): ActionResult<{ hostelId: string; setupCode: string }> => {
+      const hostelName = input.hostelName.trim();
+      const fullName = input.fullName.trim();
+      const email = input.email.trim();
+      const password = input.password;
+      const capacity = Math.max(
+        10,
+        Math.min(2000, Math.round(input.capacity || 120)),
+      );
+
+      if (!hostelName) {
+        return { ok: false, error: "Hostel Name is required." };
+      }
+      if (!fullName) {
+        return {
+          ok: false,
+          error: "Full Name is strictly required and cannot be blank.",
+        };
+      }
+      if (!email || !email.includes("@")) {
+        return { ok: false, error: "Please enter a valid email address." };
+      }
+      if (!password || password.length < 4) {
+        return {
+          ok: false,
+          error: "Password must be at least 4 characters.",
+        };
+      }
+
+      const snapshot = loadClientSnapshot();
+      if (snapshot.hostels.some((h) => norm(h.name) === norm(hostelName))) {
+        return {
+          ok: false,
+          error: "A hostel with that name already exists.",
+        };
+      }
+      if (snapshot.users.some((u) => norm(u.email) === norm(email))) {
+        return {
+          ok: false,
+          error:
+            "An account with this email already exists (1 email = 1 account).",
+        };
+      }
+
+      const now = Date.now();
+      const hostelId = `hostel-${now}`;
+      const newUserId = `usr-${now}`;
+      const setupCode = generateInviteCodeString(
+        hostelName,
+        "hostel_super_admin",
+      );
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const today = getTodayName();
+
+      const newUser: UserAccount = {
+        id: newUserId,
+        fullName,
+        email,
+        password,
+        role: "hostel_super_admin",
+        hostelId,
+        status: "active",
+        joinedViaCode: setupCode,
+        joinedAt: formatJoinedTimestamp(),
+      };
+
+      setStoreState((prev) => ({
+        ...prev,
+        hostels: [
+          ...prev.hostels,
+          {
+            id: hostelId,
+            name: hostelName,
+            capacity,
+            status: "active",
+            createdAt: todayStr,
+          },
+        ],
+        hostelDataById: {
+          ...prev.hostelDataById,
+          [hostelId]: createStarterHostelData(hostelId),
+        },
+        inviteCodes: [
+          {
+            code: setupCode,
+            hostelId,
+            targetRole: "hostel_super_admin",
+            maxUses: 1,
+            usedCount: 1,
+            active: true,
+            createdBy: fullName,
+            createdAt: todayStr,
+          },
+          ...prev.inviteCodes,
+        ],
+        users: [newUser, ...prev.users],
+        session: { mode: "authenticated", userId: newUserId },
+        adminTab: "live_ops",
+        selectedDay: today,
+        adminDay: today,
+      }));
+
+      showToast(`Created ${hostelName} — signed in as ${fullName}.`);
+      return { ok: true, hostelId, setupCode };
+    },
+    [showToast],
+  );
+
   const inspectHostel = useCallback(
     (hostelId: string, view: "student" | "admin") => {
       const today = getTodayName();
@@ -1352,7 +1559,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
             inspectingHostelId: hostelId,
             inspectingView: view,
           },
-          adminTab: "headcount",
+          adminTab: "live_ops",
           selectedDay: today,
           adminDay: today,
         };
@@ -1375,6 +1582,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const resetDemo = useCallback(() => {
+    if (process.env.NODE_ENV === "production") return;
     const today = getTodayName();
     const mealType = getCurrentMealType();
     setStoreState(() => createDefaultState(today, mealType));
@@ -1433,6 +1641,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         rotateInviteCode,
         deleteLiveReview,
         createHostel,
+        createSelfServeHostel,
         inspectHostel,
         exitInspectHostel,
         resetDemo,
