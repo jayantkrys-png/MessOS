@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { BrandMark } from "@/components/ui/BrandMark";
-import { getRoleLabel } from "@/lib/logic";
+import { formatUserRoleBadge, getRoleLabel } from "@/lib/logic";
 import { useMessStore } from "@/lib/store";
 
 const IS_NON_PROD = process.env.NODE_ENV !== "production";
@@ -109,7 +109,14 @@ export function TopBar() {
               ) : (
                 <User className="h-3.5 w-3.5 text-ink-secondary" />
               )}
-              <span>{currentUser ? currentUser.fullName : "Guest"}</span>
+              <span>
+                {currentUser
+                  ? formatUserRoleBadge(
+                      currentUser.fullName,
+                      effectiveRole ?? currentUser.role,
+                    )
+                  : "Guest Visitor (Guest)"}
+              </span>
             </div>
 
             <button

@@ -55,6 +55,7 @@ export interface UserAccount {
   rollNumber?: string;
   password: string;
   role: Exclude<UserRole, "guest">;
+  staffTitle?: string;
   hostelId: string | null;
   status: UserStatus;
   reviewsMuted?: boolean;

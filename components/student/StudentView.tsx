@@ -19,6 +19,7 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { DAYS, LIVE_PULSE_TAGS } from "@/data/seed";
 import {
   formatMacroRange,
+  formatUserRoleBadge,
   getCurrentMealId,
   getMealLifetimeStats,
   getMealRsvpStatus,
@@ -277,17 +278,28 @@ export function StudentView() {
               )}
             </div>
 
+            <span className="hidden items-center gap-2 rounded-full border border-hairline bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink-primary md:inline-flex">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest text-[10px] font-semibold text-white">
+                {initials}
+              </span>
+              <span>
+                {currentUser
+                  ? formatUserRoleBadge(currentUser.fullName, currentUser.role)
+                  : "Student"}
+              </span>
+            </span>
+
             <button
               type="button"
               onClick={() => logout()}
               title="Log Out"
-              className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink-primary transition hover:border-ink-secondary/40 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-primary transition hover:border-ink-secondary/40 cursor-pointer"
             >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest text-[10px] font-semibold text-white">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest text-[10px] font-semibold text-white md:hidden">
                 {initials}
               </span>
               <span className="hidden sm:inline">Log Out</span>
-              <LogOut className="h-3 w-3 text-ink-secondary" />
+              <LogOut className="h-3.5 w-3.5 text-ink-secondary" />
             </button>
 
             {IS_NON_PROD && (

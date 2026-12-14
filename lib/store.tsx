@@ -11,7 +11,6 @@ import React, {
   useSyncExternalStore,
 } from "react";
 import {
-  HOSTEL_B_MENU_DATA,
   INITIAL_CHANGE_HISTORY,
   INITIAL_HOSTELS,
   INITIAL_INVENTORY,
@@ -22,6 +21,7 @@ import {
   SWAP_CATALOG,
   buildHostelAData,
   buildHostelBData,
+  buildHostelCData,
   buildInitialHeadcountHistory,
   buildStockItemsFromInventory,
   createStarterHostelData,
@@ -30,8 +30,8 @@ import {
   formatCurrentTime12h,
   formatJoinedTimestamp,
   formatMinutesTo12h,
+  formatUserRoleBadge,
   generateInviteCodeString,
-  getCurrentMealId,
   getCurrentMealType,
   getMealRsvpStatus,
   getTodayName,
@@ -57,7 +57,7 @@ import type {
   UserRole,
 } from "@/lib/types";
 
-const STORAGE_KEY = "messos_next_app_v4";
+const STORAGE_KEY = "messos_next_app_v5";
 
 function clone<T>(val: T): T {
   return JSON.parse(JSON.stringify(val));
@@ -160,21 +160,16 @@ function prependChangeLog(
   return [entry, ...(data.changeHistory ?? [])].slice(0, 60);
 }
 
-function createDefaultState(
-  day: DayName = "Monday",
-  mealType: MealType = "Breakfast",
-): MessState {
-  const hostelAMealId = getCurrentMealId(INITIAL_MENU_DATA, day, mealType);
-  const hostelBMealId = getCurrentMealId(HOSTEL_B_MENU_DATA, day, mealType);
-
+function createDefaultState(day: DayName = "Monday"): MessState {
   return {
     session: null,
     hostels: clone(INITIAL_HOSTELS),
     users: clone(INITIAL_USERS),
     inviteCodes: clone(INITIAL_INVITE_CODES),
     hostelDataById: {
-      "hostel-a": buildHostelAData(hostelAMealId),
-      "hostel-b": buildHostelBData(hostelBMealId),
+      "hostel-a": buildHostelAData(day),
+      "hostel-b": buildHostelBData(day),
+      "hostel-c": buildHostelCData(day),
     },
     adminTab: "today",
     selectedDay: day,
@@ -183,14 +178,13 @@ function createDefaultState(
   };
 }
 
-const SERVER_SNAPSHOT: MessState = createDefaultState("Monday", "Breakfast");
+const SERVER_SNAPSHOT: MessState = createDefaultState("Monday");
 let clientSnapshot: MessState | null = null;
 const listeners = new Set<() => void>();
 
 function loadClientSnapshot(): MessState {
   if (clientSnapshot) return clientSnapshot;
   const today = getTodayName();
-  const mealType = getCurrentMealType();
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (raw) {
@@ -224,7 +218,7 @@ function loadClientSnapshot(): MessState {
   } catch {
     // Fall back to in-memory snapshot when localStorage is unavailable
   }
-  clientSnapshot = createDefaultState(today, mealType);
+  clientSnapshot = createDefaultState(today);
   return clientSnapshot;
 }
 
@@ -344,6 +338,7 @@ interface MessContextValue {
 
   // Auth & Navigation
   loginWithPassword: (email: string, password: string) => Promise<ActionResult>;
+  launchDemoProfile: (userId: string) => ActionResult;
   signUpWithInviteCode: (input: SignUpInput) => ActionResult;
   enterGuestMode: (hostelId: string) => void;
   logout: (initialAuthTab?: "login" | "signup" | "guest") => void;
@@ -616,7 +611,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
               adminDay: today,
             };
           });
-          showToast(`Signed in as ${ownerUser.fullName}.`);
+          showToast(`Signed in as ${formatUserRoleBadge(ownerUser.fullName, ownerUser.role)}.`);
           return { ok: true };
         }
         if (data.matched) {
@@ -648,7 +643,37 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         selectedDay: today,
         adminDay: today,
       }));
-      showToast(`Signed in as ${user.fullName}.`);
+      showToast(`Signed in as ${formatUserRoleBadge(user.fullName, user.role)}.`);
+      return { ok: true };
+    },
+    [showToast],
+  );
+
+  const launchDemoProfile = useCallback(
+    (userId: string): ActionResult => {
+      const current = loadClientSnapshot();
+      const user =
+        current.users.find((u) => u.id === userId) ??
+        INITIAL_USERS.find((u) => u.id === userId);
+      if (!user) {
+        return { ok: false, error: "Demo profile not found." };
+      }
+      if (user.status === "suspended") {
+        return { ok: false, error: "Access revoked by hostel admin" };
+      }
+      const today = getTodayName();
+      setStoreState((prev) => {
+        const exists = prev.users.some((u) => u.id === user.id);
+        return {
+          ...prev,
+          users: exists ? prev.users : [clone(user), ...prev.users],
+          session: { mode: "authenticated", userId: user.id },
+          adminTab: "today",
+          selectedDay: today,
+          adminDay: today,
+        };
+      });
+      showToast(`Signed in as ${formatUserRoleBadge(user.fullName, user.role)}.`);
       return { ok: true };
     },
     [showToast],
@@ -2104,8 +2129,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
 
   const resetDemo = useCallback(() => {
     const today = getTodayName();
-    const mealType = getCurrentMealType();
-    setStoreState(() => createDefaultState(today, mealType));
+    setStoreState(() => createDefaultState(today));
     showToast("Demo scenarios reset to defaults.");
   }, [showToast]);
 
@@ -2128,6 +2152,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         inspectingView,
         isSuspendedSession,
         loginWithPassword,
+        launchDemoProfile,
         signUpWithInviteCode,
         enterGuestMode,
         logout,

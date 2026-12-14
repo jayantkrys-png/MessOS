@@ -45,7 +45,7 @@ export function GuestView() {
   const [searchError, setSearchError] = useState<string | null>(null);
 
   const shortHostel = getShortHostelLabel(
-    activeHostel?.name ?? "Hostel A — North Hall",
+    activeHostel?.name ?? "North Hall",
   );
 
   const dayMeals = hostelData.menu.filter((m) => m.day === state.selectedDay);
@@ -118,7 +118,7 @@ export function GuestView() {
                 MessOS
               </span>
               <span className="rounded-full border border-hairline bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
-                {shortHostel} · Guest View
+                {shortHostel} · Guest Visitor (Guest)
               </span>
             </div>
           </div>

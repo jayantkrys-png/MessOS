@@ -36,6 +36,7 @@ export function LandingPage() {
     currentMealType,
     nowMs,
     loginWithPassword,
+    launchDemoProfile,
     signUpWithInviteCode,
     createSelfServeHostel,
     enterGuestMode,
@@ -552,7 +553,7 @@ export function LandingPage() {
                     required
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
-                    placeholder="you@messos.app"
+                    placeholder="you@messos.in"
                     className="w-full rounded-xl border border-hairline bg-canvas px-3.5 py-2 text-sm text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                   />
                 </label>
@@ -646,7 +647,7 @@ export function LandingPage() {
                     type="text"
                     value={inviteCode}
                     onChange={(e) => setInviteCode(e.target.value)}
-                    placeholder="e.g., NORTH-STU-2026"
+                    placeholder="e.g., NORTH-STU-26"
                     className="w-full rounded-xl border border-hairline bg-canvas px-3.5 py-2 font-mono text-sm uppercase text-ink-primary placeholder:normal-case placeholder:font-sans placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                   />
                   {normalizedCode && (
@@ -990,53 +991,64 @@ export function LandingPage() {
               <div className="grid grid-cols-1 gap-2.5">
                 {[
                   {
-                    id: "case-student-north",
-                    title: "Student View · Live Feedback & Opt-Out",
-                    badge: "Student · Hostel A — North Hall",
+                    id: "case-owner",
+                    title: "Jayant K. (Platform Owner)",
+                    badge: "All Hostels",
                     description:
-                      "Opt-out meal toggle, estimated macro ranges, active Surplus Food banner, and Today vs. Lifetime meal score.",
-                    actionType: "login" as const,
-                    email: "aarav.north@messos.app",
-                    password: "student123",
-                  },
-                  {
-                    id: "case-admin-north",
-                    title: "Mess Admin · Execution Alert & 12h Cutoffs",
-                    badge: "Mess Admin · Hostel A — North Hall",
-                    description:
-                      "Inspect an active batch Execution Alert, adjust custom 12-hour cutoffs, manage inventory-gated demand, and apply cost-neutral swaps.",
-                    actionType: "login" as const,
-                    email: "admin1.north@messos.app",
-                    password: "admin123",
+                      "Platform Owner Console across North Hall, South Hall, and East Wing with 1-click hostel inspection.",
+                    actionType: "demo" as const,
+                    userId: "usr-owner",
+                    meta: "jayant.krys@gmail.com",
                   },
                   {
                     id: "case-super-north",
-                    title: "Hostel Super Admin · Roster & Invite Audit",
-                    badge: "Hostel Super Admin · Hostel A — North Hall",
+                    title: "Aarav Sharma (Super Admin)",
+                    badge: "North Hall · 120 Students",
                     description:
-                      "Full hostel operations plus Team & Invite Codes to audit Authorized Mess Admins, suspend access, and rotate codes.",
-                    actionType: "login" as const,
-                    email: "super.north@messos.app",
-                    password: "super123",
+                      "Full hostel operations, Staff & Invite Codes roster, Past Records headcount chart, and Excel export.",
+                    actionType: "demo" as const,
+                    userId: "usr-super-a",
+                    meta: "aarav.sharma@messos.in · super123",
+                  },
+                  {
+                    id: "case-admin-north",
+                    title: "Ramesh Verma (Mess Admin)",
+                    badge: "North Hall · Veg + Non-Veg",
+                    description:
+                      "Kitchen Today ops, 12-hour lock timings, 12-item stock tracker, feasible student demand, and surplus notices.",
+                    actionType: "demo" as const,
+                    userId: "usr-adm-a1",
+                    meta: "ramesh.verma@messos.in · admin123",
+                  },
+                  {
+                    id: "case-student-north",
+                    title: "Priya Nair (Student)",
+                    badge: "North Hall · Veg + Non-Veg",
+                    description:
+                      "Active extra-food banner, Eating/Skipping toggle, inline macros, Veg/Non-Veg filter, and 1-per-meal review.",
+                    actionType: "demo" as const,
+                    userId: "usr-stu-a1",
+                    meta: "priya.nair@messos.in · student123",
                   },
                   {
                     id: "case-student-south",
-                    title: "Multi-Hostel Isolation · South Hall Student",
-                    badge: "Student · Hostel B — South Hall",
+                    title: "Rohan Mehta (Student)",
+                    badge: "South Hall · Veg-Only Today",
                     description:
-                      "Separate 90-student hostel workspace with its own menu, filter-coffee notice, and isolated headcount data.",
-                    actionType: "login" as const,
-                    email: "kabir.south@messos.app",
-                    password: "student123",
+                      "Isolated 95-student hostel with Veg-only Lunch & Dinner (conditional Non-Veg toggle hidden automatically).",
+                    actionType: "demo" as const,
+                    userId: "usr-stu-b1",
+                    meta: "rohan.mehta@messos.in · student123",
                   },
                   {
                     id: "case-guest-north",
-                    title: "View-Only Guest Explorer",
-                    badge: "Guest Mode · Hostel A — North Hall",
+                    title: "Guest Visitor (Guest)",
+                    badge: "North Hall · View-Only",
                     description:
-                      "Browse schedules, macros, and notices strictly read-only with opt-out, ratings, suggestions, and upvotes locked.",
+                      "Read-only schedule, macros, ratings, and Switch Hostel search across North Hall, South Hall, and East Wing.",
                     actionType: "guest" as const,
                     hostelId: "hostel-a",
+                    meta: "Read-only preview",
                   },
                 ].map((demoCase) => (
                   <div
@@ -1055,28 +1067,23 @@ export function LandingPage() {
                       <p className="text-xs text-ink-secondary">
                         {demoCase.description}
                       </p>
-                      {demoCase.actionType === "login" && (
-                        <div className="font-mono text-[11px] text-ink-secondary">
-                          {demoCase.email} · {demoCase.password}
-                        </div>
-                      )}
+                      <div className="font-mono text-[11px] text-ink-secondary">
+                        {demoCase.meta}
+                      </div>
                     </div>
                     <button
                       type="button"
-                      onClick={async () => {
+                      onClick={() => {
                         setDemoError(null);
                         if (demoCase.actionType === "guest") {
                           setDemoModalOpen(false);
                           enterGuestMode(demoCase.hostelId);
                           return;
                         }
-                        const res = await loginWithPassword(
-                          demoCase.email,
-                          demoCase.password,
-                        );
+                        const res = launchDemoProfile(demoCase.userId);
                         if (!res.ok) {
                           setDemoError(
-                            `${res.error} Click Reset Sandbox to restore this demo account.`,
+                            `${res.error} Click Reset Demo Data to restore this profile.`,
                           );
                         } else {
                           setDemoModalOpen(false);

@@ -29,12 +29,12 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { HOSTEL_BASE_STRENGTH } from "@/data/seed";
 import {
   formatMinutesTo12h,
+  formatUserRoleBadge,
   getCurrentMealId,
   getFeasibleTopSuggestions,
   getMealHeadcount,
   getMealLifetimeStats,
   getMealRsvpStatus,
-  getRoleLabel,
   getTodayPulseStats,
   hasNonVegItems,
   parse12hTimeInput,
@@ -345,10 +345,12 @@ export function AdminView() {
       <div className="space-y-2 border-t border-hairline pt-4 text-xs">
         <div className="rounded-xl border border-hairline bg-surface-subtle p-3">
           <div className="font-semibold text-ink-primary">
-            {currentUser?.fullName}
-          </div>
-          <div className="mt-0.5 text-[11px] text-ink-secondary">
-            {effectiveRole ? getRoleLabel(effectiveRole) : "Admin"}
+            {currentUser
+              ? formatUserRoleBadge(
+                  currentUser.fullName,
+                  effectiveRole ?? currentUser.role,
+                )
+              : "Admin"}
           </div>
           <div className="mt-1 font-mono text-[10px] tabular-nums text-ink-secondary">
             Capacity: {hostelCapacity} students
@@ -461,17 +463,31 @@ export function AdminView() {
               </div>
 
               {/* User Avatar & Log Out */}
+              <span className="hidden items-center gap-2 rounded-full border border-hairline bg-surface-subtle px-2.5 py-1 text-xs font-medium text-ink-primary md:inline-flex">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest text-[10px] font-semibold text-white">
+                  {initials}
+                </span>
+                <span>
+                  {currentUser
+                    ? formatUserRoleBadge(
+                        currentUser.fullName,
+                        effectiveRole ?? currentUser.role,
+                      )
+                    : "Admin"}
+                </span>
+              </span>
+
               <button
                 type="button"
                 onClick={() => logout()}
                 title="Log Out"
-                className="inline-flex items-center gap-2 rounded-full border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink-primary transition hover:border-ink-secondary/40 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-primary transition hover:border-ink-secondary/40 cursor-pointer"
               >
-                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest text-[10px] font-semibold text-white">
+                <span className="flex h-5 w-5 items-center justify-center rounded-full bg-forest text-[10px] font-semibold text-white md:hidden">
                   {initials}
                 </span>
                 <span className="hidden sm:inline">Log Out</span>
-                <LogOut className="h-3 w-3 text-ink-secondary" />
+                <LogOut className="h-3.5 w-3.5 text-ink-secondary" />
               </button>
 
               {(activeTab === "today" || activeTab === "announcements") && (
@@ -916,7 +932,9 @@ export function AdminView() {
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
                               <span className="truncate font-semibold text-ink-primary">
-                                {staff.fullName}
+                                {staff.staffTitle
+                                  ? `${staff.fullName} (${staff.staffTitle})`
+                                  : staff.fullName}
                               </span>
                               <span className="rounded-full bg-forest/10 px-2 py-0.5 text-[10px] font-medium text-forest dark:text-[#4ADE80]">
                                 {staff.status === "active"

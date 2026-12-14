@@ -428,6 +428,25 @@ export function getRoleLabel(role: UserRole): string {
   }
 }
 
+export function getCompactRoleLabel(role: UserRole): string {
+  switch (role) {
+    case "platform_owner":
+      return "Platform Owner";
+    case "hostel_super_admin":
+      return "Super Admin";
+    case "mess_admin":
+      return "Mess Admin";
+    case "student":
+      return "Student";
+    case "guest":
+      return "Guest";
+  }
+}
+
+export function formatUserRoleBadge(fullName: string, role: UserRole): string {
+  return `${fullName} (${getCompactRoleLabel(role)})`;
+}
+
 export function formatJoinedTimestamp(date: Date = new Date()): string {
   return date
     .toLocaleString("en-IN", {

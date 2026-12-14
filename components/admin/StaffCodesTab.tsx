@@ -117,7 +117,7 @@ export function StaffCodesTab() {
                         {staff.email}
                       </td>
                       <td className="py-3 pr-3 text-ink-secondary">
-                        Mess Staff
+                        {staff.staffTitle ?? "Mess Staff"}
                       </td>
                       <td className="py-3 pr-3 font-mono text-[11px] tabular-nums text-ink-secondary">
                         {staff.lastActiveAt ?? "11:30 AM"}
