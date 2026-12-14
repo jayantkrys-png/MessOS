@@ -154,16 +154,10 @@ export function GuestView() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* LEFT PRIMARY CARD (7 cols): TODAY'S MENU */}
           <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-4">
-              <div>
-                <h1 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                  TODAY&apos;S MENU · {state.selectedDay.toUpperCase()}
-                </h1>
-                <p className="mt-1 text-xs text-ink-secondary">
-                  Read-only hostel dining menu with estimated per-serving
-                  nutrition.
-                </p>
-              </div>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+              <h1 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                TODAY&apos;S MENU · {state.selectedDay.toUpperCase()}
+              </h1>
 
               {/* Conditional Veg | Non-Veg Toggle */}
               <div className="inline-flex rounded-full border border-hairline bg-surface-subtle p-0.5 text-xs">
@@ -297,9 +291,6 @@ export function GuestView() {
                 <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
                   HOSTEL DINING SNAPSHOT
                 </h2>
-                <p className="mt-1 text-xs text-ink-secondary">
-                  Live verified student sentiment for {activeMeal?.mealType}.
-                </p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -379,9 +370,8 @@ export function GuestView() {
               <h2 className="text-base font-semibold text-ink-primary">
                 Live in {shortHostel}?
               </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-secondary">
-                Sign up with your hostel join code to skip meals before lock
-                time, submit live ratings, and vote on upcoming menu requests.
+              <p className="mt-1 text-xs text-ink-secondary">
+                Sign up with your hostel code to skip meals and rate dishes.
               </p>
               <button
                 type="button"
@@ -409,14 +399,9 @@ export function GuestView() {
         >
           <div className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-6">
             <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
-              <div>
-                <h2 className="text-sm font-semibold text-ink-primary">
-                  Switch Hostel (Guest View)
-                </h2>
-                <p className="text-xs text-ink-secondary">
-                  Type an active hostel name to view its read-only menu.
-                </p>
-              </div>
+              <h2 className="text-sm font-semibold text-ink-primary">
+                Switch Hostel (Guest View)
+              </h2>
               <button
                 type="button"
                 onClick={() => setSwitchModalOpen(false)}

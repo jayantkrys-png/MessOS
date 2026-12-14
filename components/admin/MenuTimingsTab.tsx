@@ -75,16 +75,10 @@ export function MenuTimingsTab() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* LEFT (7 cols): TODAY'S MENU */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3.5">
-          <div>
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-              TODAY&apos;S MENU · {state.adminDay.toUpperCase()}
-            </h2>
-            <p className="mt-1 text-xs text-ink-secondary">
-              Edit dishes, non-veg options, 12-hour service windows, and
-              calorie ranges across the week.
-            </p>
-          </div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+            TODAY&apos;S MENU · {state.adminDay.toUpperCase()}
+          </h2>
         </div>
 
         {/* Mon–Sun Day Pills */}
@@ -169,14 +163,10 @@ export function MenuTimingsTab() {
 
       {/* RIGHT (5 cols): MEAL LOCK TIMINGS */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
-        <div className="mb-4 border-b border-hairline pb-3.5">
+        <div className="mb-4 border-b border-hairline pb-3">
           <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
             MEAL LOCK TIMINGS
           </h2>
-          <p className="mt-1 text-xs text-ink-secondary">
-            Set custom 12-hour headcount lock times or switch lock mode per
-            meal slot.
-          </p>
         </div>
 
         <div className="space-y-3">
@@ -295,14 +285,9 @@ export function MenuTimingsTab() {
         >
           <div className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-6">
             <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
-              <div>
-                <h3 className="text-sm font-semibold text-ink-primary">
-                  Edit {editingMeal.day} · {editingMeal.mealType}
-                </h3>
-                <p className="text-xs text-ink-secondary">
-                  Changes update Student and Guest views immediately.
-                </p>
-              </div>
+              <h3 className="text-sm font-semibold text-ink-primary">
+                Edit {editingMeal.day} · {editingMeal.mealType}
+              </h3>
               <button
                 type="button"
                 onClick={() => setEditingMeal(null)}

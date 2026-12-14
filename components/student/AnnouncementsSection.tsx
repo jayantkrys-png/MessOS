@@ -14,17 +14,11 @@ export function AnnouncementsSection() {
 
   return (
     <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3.5">
-        <div>
-          <h2 className="flex items-center gap-2 text-base font-semibold text-ink-primary">
-            <Megaphone className="h-4 w-4 text-forest" />
-            Mess Announcements
-          </h2>
-          <p className="mt-0.5 text-xs text-ink-secondary">
-            Official timing updates, menu notices, and post-meal surplus alerts
-            from Mess Admin.
-          </p>
-        </div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
+        <h2 className="flex items-center gap-2 text-base font-semibold text-ink-primary">
+          <Megaphone className="h-4 w-4 text-forest" />
+          Mess Announcements
+        </h2>
         <span className="rounded-full border border-hairline bg-surface-subtle px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
           View Only
         </span>

@@ -83,16 +83,10 @@ export function StaffCodesTab() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT (7 cols): MESS STAFF */}
         <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
-          <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3.5">
-            <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                MESS STAFF
-              </h2>
-              <p className="mt-1 text-xs text-ink-secondary">
-                Authorized kitchen managers in {activeHostel.name}. Remove or
-                suspend anyone holding an unauthorized admin code.
-              </p>
-            </div>
+          <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+              MESS STAFF
+            </h2>
             <span className="rounded-full bg-forest/10 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-forest dark:text-[#4ADE80]">
               {messStaff.length} staff
             </span>
@@ -168,14 +162,10 @@ export function StaffCodesTab() {
 
         {/* RIGHT (5 cols): HOSTEL INVITE CODES */}
         <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
-          <div className="mb-4 border-b border-hairline pb-3.5">
+          <div className="mb-4 border-b border-hairline pb-3">
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
               HOSTEL INVITE CODES
             </h2>
-            <p className="mt-1 text-xs text-ink-secondary">
-              Share join codes with students or staff. Rotate codes immediately
-              after onboarding.
-            </p>
           </div>
 
           <div className="space-y-3">
@@ -240,15 +230,8 @@ export function StaffCodesTab() {
 
             {/* Allow New Sign-ups Toggle */}
             <div className="flex items-center justify-between rounded-xl border border-hairline bg-surface-subtle/60 p-3.5">
-              <div>
-                <div className="text-xs font-semibold text-ink-primary">
-                  Allow New Sign-ups
-                </div>
-                <div className="text-[11px] text-ink-secondary">
-                  {allowNewSignups
-                    ? "Active join codes can onboard new accounts."
-                    : "All new invite-code sign-ups are paused."}
-                </div>
+              <div className="text-xs font-semibold text-ink-primary">
+                Allow New Sign-ups
               </div>
               <button
                 type="button"
@@ -274,15 +257,10 @@ export function StaffCodesTab() {
 
       {/* BOTTOM FULL-WIDTH CARD: ALL STUDENTS MODERATION TABLE */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3.5">
-          <div>
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-              ALL STUDENTS
-            </h2>
-            <p className="mt-1 text-xs text-ink-secondary">
-              Search hostel students, mute spam reviewers, or remove accounts.
-            </p>
-          </div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+            ALL STUDENTS
+          </h2>
 
           <div className="relative w-full sm:w-64">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-ink-secondary" />

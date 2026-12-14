@@ -101,16 +101,10 @@ export function AnnouncementsTab() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* LEFT (7 cols): SEND A NOTICE */}
         <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3.5">
-            <div>
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                SEND A NOTICE
-              </h2>
-              <p className="mt-1 text-xs text-ink-secondary">
-                Publish extra food pickup alerts or schedule notices directly to
-                Student View.
-              </p>
-            </div>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+              SEND A NOTICE
+            </h2>
             <div className="inline-flex rounded-full border border-hairline bg-surface-subtle p-0.5 text-xs">
               <button
                 type="button"
@@ -297,13 +291,10 @@ export function AnnouncementsTab() {
         {/* RIGHT (5 cols): SHOWING TO STUDENTS NOW */}
         <section className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
           <div>
-            <div className="mb-4 border-b border-hairline pb-3.5">
+            <div className="mb-4 border-b border-hairline pb-3">
               <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
                 Showing to Students Now
               </h2>
-              <p className="mt-1 text-xs text-ink-secondary">
-                Live preview of what students see at the top of their app.
-              </p>
             </div>
 
             {!activePreview ? (

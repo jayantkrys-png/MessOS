@@ -111,16 +111,10 @@ export function StockRequestsTab() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* LEFT (7 cols): KITCHEN STOCK */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
-        <div className="mb-4 flex flex-wrap items-start justify-between gap-3 border-b border-hairline pb-3.5">
-          <div>
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-              KITCHEN STOCK
-            </h2>
-            <p className="mt-1 text-xs text-ink-secondary">
-              Track raw ingredient quantities. Items at zero auto-exclude
-              dependent dish requests.
-            </p>
-          </div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+            KITCHEN STOCK
+          </h2>
           <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums">
             <span className="rounded-full bg-crimson/10 px-2.5 py-0.5 font-medium text-crimson">
               {lowStockCount} Low Stock
@@ -321,16 +315,12 @@ export function StockRequestsTab() {
       </section>
 
       {/* RIGHT (5 cols): STUDENT DISH DEMAND */}
-      <section className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
+      <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
         <div>
-          <div className="mb-4 border-b border-hairline pb-3.5">
+          <div className="mb-4 border-b border-hairline pb-3">
             <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
               STUDENT DISH DEMAND
             </h2>
-            <p className="mt-1 text-xs text-ink-secondary">
-              Top feasible student requests backed by current stock and
-              procurable items.
-            </p>
           </div>
 
           {feasibleDemand.length === 0 ? (
@@ -393,10 +383,6 @@ export function StockRequestsTab() {
             </div>
           )}
         </div>
-
-        <p className="mt-5 border-t border-hairline pt-3 text-[11px] text-ink-secondary">
-          Unachievable requests are auto-excluded from demand scores.
-        </p>
       </section>
     </div>
   );

@@ -39,15 +39,10 @@ export function SuggestionsBoard() {
 
   return (
     <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
-      <div className="mb-4 border-b border-hairline pb-3.5">
+      <div className="mb-4 border-b border-hairline pb-3">
         <h2 className="text-base font-semibold text-ink-primary">
           Student Dish Suggestions
         </h2>
-        <p className="mt-0.5 text-xs text-ink-secondary">
-          Suggest new dishes with key ingredients or upvote existing requests.
-          All requests are automatically gated by this hostel&apos;s live
-          inventory.
-        </p>
       </div>
 
       {isReadOnlyGuest ? (

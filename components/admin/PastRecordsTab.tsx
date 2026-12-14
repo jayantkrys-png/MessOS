@@ -180,9 +180,6 @@ export function PastRecordsTab() {
           <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-forest dark:text-[#4ADE80]">
             {avgEatingPct}%
           </div>
-          <div className="mt-0.5 text-xs text-ink-secondary">
-            Across 7 service days
-          </div>
         </div>
 
         <div className="rounded-2xl border border-hairline bg-surface p-4">
@@ -191,9 +188,6 @@ export function PastRecordsTab() {
           </div>
           <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-ink-primary">
             ★ {weeklyAvgRating.toFixed(1)}
-          </div>
-          <div className="mt-0.5 text-xs text-ink-secondary">
-            Student weighted average
           </div>
         </div>
 
@@ -204,24 +198,15 @@ export function PastRecordsTab() {
           <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-terracotta">
             {hostelData.weeklyExtraSavedServings} Servings
           </div>
-          <div className="mt-0.5 text-xs text-ink-secondary">
-            Saved from going to waste
-          </div>
         </div>
       </div>
 
       {/* Middle Card: HEADCOUNT HISTORY (Interactive Line/Area Chart) */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
-          <div>
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-              HEADCOUNT HISTORY
-            </h2>
-            <p className="mt-1 text-xs text-ink-secondary">
-              Hover over any day to inspect exact Eating, Skipped, and Total
-              Student counts.
-            </p>
-          </div>
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+            HEADCOUNT HISTORY
+          </h2>
           <span className="font-mono text-xs tabular-nums text-ink-secondary">
             Capacity {capacity}
           </span>
@@ -362,16 +347,10 @@ export function PastRecordsTab() {
 
       {/* Bottom Card: CHANGE HISTORY */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3.5">
-          <div>
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-              CHANGE HISTORY
-            </h2>
-            <p className="mt-1 text-xs text-ink-secondary">
-              Chronological audit log of lock times, stock changes, access
-              actions, extra food, and menu updates.
-            </p>
-          </div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+            CHANGE HISTORY
+          </h2>
 
           <div className="relative w-full sm:w-64">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2 text-ink-secondary" />

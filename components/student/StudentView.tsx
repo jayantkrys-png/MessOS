@@ -608,17 +608,12 @@ export function StudentView() {
                       className="w-full resize-none rounded-xl border border-hairline bg-canvas px-3 py-2 text-xs text-ink-primary placeholder:text-ink-secondary/60 outline-none focus:border-forest"
                     />
 
-                    <div className="space-y-2">
-                      <button
-                        type="submit"
-                        className="w-full rounded-xl bg-terracotta px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-terracotta-hover cursor-pointer"
-                      >
-                        {existingUserReview ? "Update Review" : "Submit Review"}
-                      </button>
-                      <p className="text-center text-[11px] text-ink-secondary">
-                        1 review per meal · Helps kitchen improve
-                      </p>
-                    </div>
+                    <button
+                      type="submit"
+                      className="w-full rounded-xl bg-terracotta px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-terracotta-hover cursor-pointer"
+                    >
+                      {existingUserReview ? "Update Review" : "Submit Review"}
+                    </button>
                   </form>
                 )}
               </section>

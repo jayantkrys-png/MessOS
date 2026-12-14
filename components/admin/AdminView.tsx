@@ -966,14 +966,9 @@ export function AdminView() {
         >
           <div className="w-full max-w-md rounded-2xl border border-hairline bg-surface p-6">
             <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
-              <div>
-                <h2 className="text-sm font-semibold text-ink-primary">
-                  Share Extra Food
-                </h2>
-                <p className="text-xs text-ink-secondary">
-                  Posts a live extra-food banner on Student View immediately.
-                </p>
-              </div>
+              <h2 className="text-sm font-semibold text-ink-primary">
+                Share Extra Food
+              </h2>
               <button
                 type="button"
                 onClick={() => setSurplusModalOpen(false)}
