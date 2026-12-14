@@ -1,5 +1,7 @@
 import type {
   Announcement,
+  ChangeHistoryEntry,
+  DailyHeadcountPoint,
   DayName,
   FeedbackEntry,
   Hostel,
@@ -9,6 +11,9 @@ import type {
   Meal,
   MealScheduleConfig,
   MealType,
+  MealWasteStat,
+  StockCategory,
+  StockItem,
   Suggestion,
   SwapItem,
   UserAccount,
@@ -34,12 +39,11 @@ export const MEAL_TYPES: MealType[] = [
 ];
 
 export const LIVE_PULSE_TAGS: string[] = [
-  "Hot & Fresh",
-  "Good Portions",
-  "Well Spiced",
-  "Cold Food",
-  "Long Queue",
-  "Low Refills",
+  "Great Taste",
+  "Fresh",
+  "Good Portion",
+  "Small Portion",
+  "Needs Improvement",
 ];
 
 export const INITIAL_HOSTELS: Hostel[] = [
@@ -48,6 +52,7 @@ export const INITIAL_HOSTELS: Hostel[] = [
     name: "Hostel A — North Hall",
     capacity: 120,
     status: "active",
+    allowNewSignups: true,
     createdAt: "2026-08-01",
   },
   {
@@ -55,6 +60,7 @@ export const INITIAL_HOSTELS: Hostel[] = [
     name: "Hostel B — South Hall",
     capacity: 90,
     status: "active",
+    allowNewSignups: true,
     createdAt: "2026-08-15",
   },
 ];
@@ -68,6 +74,7 @@ export const INITIAL_USERS: UserAccount[] = [
     role: "platform_owner",
     hostelId: null,
     status: "active",
+    lastActiveAt: "09:00 AM",
     joinedViaCode: "SYSTEM-ROOT",
     joinedAt: "2026-08-01, 09:00 AM",
   },
@@ -79,6 +86,7 @@ export const INITIAL_USERS: UserAccount[] = [
     role: "hostel_super_admin",
     hostelId: "hostel-a",
     status: "active",
+    lastActiveAt: "11:45 AM",
     joinedViaCode: "NORTH-SETUP-01",
     joinedAt: "2026-08-02, 10:15 AM",
   },
@@ -90,6 +98,7 @@ export const INITIAL_USERS: UserAccount[] = [
     role: "mess_admin",
     hostelId: "hostel-a",
     status: "active",
+    lastActiveAt: "12:10 PM",
     joinedViaCode: "NORTH-ADM-2026",
     joinedAt: "2026-08-06, 11:30 AM",
   },
@@ -101,6 +110,7 @@ export const INITIAL_USERS: UserAccount[] = [
     role: "mess_admin",
     hostelId: "hostel-a",
     status: "active",
+    lastActiveAt: "11:20 AM",
     joinedViaCode: "NORTH-ADM-2026",
     joinedAt: "2026-08-07, 02:10 PM",
   },
@@ -113,6 +123,8 @@ export const INITIAL_USERS: UserAccount[] = [
     role: "student",
     hostelId: "hostel-a",
     status: "active",
+    reviewsMuted: false,
+    lastActiveAt: "12:18 PM",
     joinedViaCode: "NORTH-STU-2026",
     joinedAt: "2026-08-10, 04:20 PM",
   },
@@ -125,6 +137,8 @@ export const INITIAL_USERS: UserAccount[] = [
     role: "student",
     hostelId: "hostel-a",
     status: "active",
+    reviewsMuted: false,
+    lastActiveAt: "11:55 AM",
     joinedViaCode: "NORTH-STU-2026",
     joinedAt: "2026-08-11, 09:45 AM",
   },
@@ -137,6 +151,8 @@ export const INITIAL_USERS: UserAccount[] = [
     role: "student",
     hostelId: "hostel-b",
     status: "active",
+    reviewsMuted: false,
+    lastActiveAt: "12:04 PM",
     joinedViaCode: "SOUTH-STU-2026",
     joinedAt: "2026-08-16, 01:05 PM",
   },
@@ -193,7 +209,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     mealType: "Breakfast",
     time: "7:30 – 9:30 AM",
     cutoff: "6:00 AM",
-    items: ["Poha", "Boiled Eggs / Sprouts", "Milk", "Tea"],
+    items: ["Poha", "Sprouts Chaat", "Milk", "Tea"],
+    nonVegItems: ["Boiled Eggs (2)", "Egg Bhurji", "Bread Toast", "Tea"],
     kcal: "~480–540 kcal",
     protein: 17,
     carbs: 68,
@@ -209,6 +226,7 @@ export const INITIAL_MENU_DATA: Meal[] = [
     time: "12:30 – 2:30 PM",
     cutoff: "10:30 AM",
     items: ["Rajma Masala", "Jeera Rice", "Roti", "Curd", "Onion Salad"],
+    nonVegItems: ["Homestyle Chicken Curry", "Jeera Rice", "Roti", "Onion Salad"],
     kcal: "~650–740 kcal",
     protein: 21,
     carbs: 102,
@@ -317,7 +335,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     mealType: "Breakfast",
     time: "7:30 – 9:30 AM",
     cutoff: "6:00 AM",
-    items: ["Oats Porridge", "Boiled Eggs (2)", "Milk"],
+    items: ["Oats Porridge", "Sprouts Salad", "Milk"],
+    nonVegItems: ["Boiled Eggs (2)", "Oats Porridge", "Milk"],
     kcal: "~460–520 kcal",
     protein: 21,
     carbs: 58,
@@ -362,7 +381,8 @@ export const INITIAL_MENU_DATA: Meal[] = [
     mealType: "Dinner",
     time: "7:45 – 9:45 PM",
     cutoff: "5:45 PM",
-    items: ["Egg Curry / Palak Paneer", "Dal", "Roti", "Rice"],
+    items: ["Palak Paneer", "Dal", "Roti", "Rice"],
+    nonVegItems: ["Egg Curry (2)", "Dal", "Roti", "Rice"],
     kcal: "~690–780 kcal",
     protein: 26,
     carbs: 86,
@@ -581,6 +601,7 @@ export const INITIAL_MENU_DATA: Meal[] = [
     time: "1:00 – 3:00 PM",
     cutoff: "11:00 AM",
     items: ["Veg Biryani", "Soya Gravy", "Raita", "Salad"],
+    nonVegItems: ["Chicken Biryani", "Raita", "Salad"],
     kcal: "~720–810 kcal",
     protein: 22,
     carbs: 108,
@@ -645,6 +666,7 @@ export const HOSTEL_B_MENU_DATA: Meal[] = [
     time: "12:30 – 2:30 PM",
     cutoff: "10:30 AM",
     items: ["Sambar Rice", "Poriyal", "Curd Rice", "Papad"],
+    nonVegItems: ["Chettinad Chicken Gravy", "Steamed Rice", "Rasam", "Papad"],
     kcal: "~620–700 kcal",
     protein: 16,
     carbs: 104,
@@ -1336,8 +1358,8 @@ export function buildInitialLiveReviews(currentMealId: string): LiveReview[] {
       student: "Priya Nair",
       rating: 4,
       verdict: "worth-going",
-      tags: ["Good Portions"],
-      comment: "Portions are decent, though the counter line is building up.",
+      tags: ["Good Portion", "Fresh"],
+      comment: "Good balance and fresh prep today at the main counter.",
       createdAtLabel: "18m ago",
     },
     {
@@ -1347,8 +1369,8 @@ export function buildInitialLiveReviews(currentMealId: string): LiveReview[] {
       student: "Rohan Kapoor",
       rating: 3,
       verdict: "worth-going",
-      tags: ["Long Queue"],
-      comment: "Taste is okay today, just a 10-minute wait at the serving counter.",
+      tags: ["Great Taste"],
+      comment: "Flavor is good overall, though service pace was a little slow.",
       createdAtLabel: "12m ago",
     },
     {
@@ -1358,8 +1380,8 @@ export function buildInitialLiveReviews(currentMealId: string): LiveReview[] {
       student: "Ananya Singh",
       rating: 2,
       verdict: "skip-it",
-      tags: ["Cold Food", "Low Refills"],
-      comment: "Serving tray went lukewarm and refills are running behind.",
+      tags: ["Small Portion", "Needs Improvement"],
+      comment: "Second batch came out inconsistent and portions felt smaller.",
       createdAtLabel: "7m ago",
     },
     {
@@ -1369,8 +1391,8 @@ export function buildInitialLiveReviews(currentMealId: string): LiveReview[] {
       student: "Vikram Joshi",
       rating: 2,
       verdict: "skip-it",
-      tags: ["Cold Food", "Long Queue"],
-      comment: "Usually love this meal, but today's batch feels rushed and cold.",
+      tags: ["Needs Improvement"],
+      comment: "Usually one of my favorites, but today's execution missed the mark.",
       createdAtLabel: "3m ago",
     },
   ];
@@ -1409,10 +1431,15 @@ export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
     category: "surplus",
     title: "Extra Rajma Chawal & Raita at Counter 2",
     message:
-      "Fresh post-meal batch still hot at Counter 2. Bring your mess ID for extra portions or late pickup.",
-    portionsLeft: "~20 portions",
-    effectiveFor: "Until 10:15 PM",
-    createdAt: "10m ago",
+      "Fresh extra batch available at Counter 2. Bring your hostel ID before pickup ends.",
+    mealType: "Lunch",
+    portionsLeft: "~20 plates",
+    pickupFrom: "2:00 PM",
+    pickupUntil: "2:45 PM",
+    effectiveFor: "From 2:00 PM · Until 2:45 PM",
+    seenByCount: 84,
+    seenByTotal: 120,
+    createdAt: "12:12 PM",
     status: "active",
     pinned: false,
   },
@@ -1422,8 +1449,11 @@ export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
     title: "Sunday Brunch Timing Update",
     message:
       "Sunday Brunch starts at 9:30 AM instead of 8:00 AM due to morning kitchen deep-cleaning.",
-    effectiveFor: "Sunday · Brunch",
-    createdAt: "2h ago",
+    mealType: "Breakfast",
+    effectiveFor: "Sunday · 9:30 AM",
+    seenByCount: 102,
+    seenByTotal: 120,
+    createdAt: "10:15 AM",
     status: "active",
     pinned: false,
   },
@@ -1433,10 +1463,174 @@ export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
     title: "Wednesday Dinner Paneer Update",
     message:
       "Wednesday Dinner swapped from Kadhai Paneer to Matar Paneer due to capsicum supply.",
-    effectiveFor: "Wednesday · Dinner",
-    createdAt: "Yesterday",
+    mealType: "Dinner",
+    effectiveFor: "Wednesday · 7:45 PM",
+    seenByCount: 95,
+    seenByTotal: 120,
+    createdAt: "9:05 AM",
     status: "active",
     pinned: false,
+  },
+  {
+    id: "ann-4",
+    category: "surplus",
+    title: "Morning Poha & Sprouts Extra Counter",
+    message: "Extra breakfast trays cleared neatly at Main Counter.",
+    mealType: "Breakfast",
+    portionsLeft: "~14 plates",
+    pickupFrom: "9:20 AM",
+    pickupUntil: "9:50 AM",
+    effectiveFor: "From 9:20 AM · Until 9:50 AM",
+    seenByCount: 111,
+    seenByTotal: 120,
+    endReason: "claimed",
+    createdAt: "9:22 AM",
+    status: "finished",
+    pinned: false,
+  },
+];
+
+function inferStockCategory(name: string): StockCategory {
+  const n = name.toLowerCase();
+  if (n.includes("milk") || n.includes("paneer") || n.includes("curd") || n.includes("cheese")) {
+    return "Dairy";
+  }
+  if (
+    n.includes("rice") ||
+    n.includes("wheat") ||
+    n.includes("dal") ||
+    n.includes("poha") ||
+    n.includes("oats") ||
+    n.includes("soya") ||
+    n.includes("chickpeas") ||
+    n.includes("rajma") ||
+    n.includes("semolina") ||
+    n.includes("besan")
+  ) {
+    return "Grains";
+  }
+  if (
+    n.includes("oil") ||
+    n.includes("spice") ||
+    n.includes("cumin") ||
+    n.includes("turmeric") ||
+    n.includes("salt")
+  ) {
+    return "Spices & Oils";
+  }
+  return "Produce";
+}
+
+export function buildStockItemsFromInventory(inventory: string[]): StockItem[] {
+  const presets: Record<
+    string,
+    { quantity: number; unit: string; maxCapacity: number; category?: StockCategory }
+  > = {
+    Rice: { quantity: 42, unit: "kg", maxCapacity: 60, category: "Grains" },
+    "Wheat Flour": { quantity: 35, unit: "kg", maxCapacity: 50, category: "Grains" },
+    Dal: { quantity: 26, unit: "kg", maxCapacity: 35, category: "Grains" },
+    Potatoes: { quantity: 28, unit: "kg", maxCapacity: 40, category: "Produce" },
+    Onions: { quantity: 14, unit: "kg", maxCapacity: 35, category: "Produce" },
+    Tomatoes: { quantity: 5, unit: "kg", maxCapacity: 30, category: "Produce" },
+    Milk: { quantity: 12, unit: "L", maxCapacity: 50, category: "Dairy" },
+    Paneer: { quantity: 14, unit: "kg", maxCapacity: 20, category: "Dairy" },
+    "Soya Chunks": { quantity: 12, unit: "kg", maxCapacity: 15, category: "Grains" },
+    Eggs: { quantity: 180, unit: "pcs", maxCapacity: 240, category: "Dairy" },
+    Poha: { quantity: 15, unit: "kg", maxCapacity: 20, category: "Grains" },
+    Chickpeas: { quantity: 16, unit: "kg", maxCapacity: 20, category: "Grains" },
+    Curd: { quantity: 18, unit: "kg", maxCapacity: 25, category: "Dairy" },
+    Oats: { quantity: 9, unit: "kg", maxCapacity: 15, category: "Grains" },
+    Peanuts: { quantity: 4, unit: "kg", maxCapacity: 12, category: "Produce" },
+    Spinach: { quantity: 6, unit: "kg", maxCapacity: 18, category: "Produce" },
+    "Cooking Oil": { quantity: 4, unit: "L", maxCapacity: 25, category: "Spices & Oils" },
+    "Cumin & Spices": { quantity: 6, unit: "kg", maxCapacity: 10, category: "Spices & Oils" },
+  };
+
+  const baseList = [...inventory];
+  if (!baseList.some((x) => x.toLowerCase() === "cooking oil")) {
+    baseList.push("Cooking Oil");
+  }
+  if (!baseList.some((x) => x.toLowerCase() === "cumin & spices")) {
+    baseList.push("Cumin & Spices");
+  }
+
+  return baseList.map((name, idx) => {
+    const p = presets[name];
+    return {
+      id: `stk-${idx + 1}`,
+      name,
+      category: p?.category ?? inferStockCategory(name),
+      quantity: p?.quantity ?? 16,
+      unit: p?.unit ?? "kg",
+      maxCapacity: p?.maxCapacity ?? 25,
+    };
+  });
+}
+
+export const INITIAL_WASTE_BY_MEAL: MealWasteStat[] = [
+  { mealType: "Breakfast", extraPortions: 12, wastedPortions: 4 },
+  { mealType: "Lunch", extraPortions: 18, wastedPortions: 6 },
+  { mealType: "Dinner", extraPortions: 9, wastedPortions: 3 },
+];
+
+export function buildInitialHeadcountHistory(
+  capacity: number,
+): DailyHeadcountPoint[] {
+  const ratios = [
+    { day: "Monday" as const, eatRatio: 0.87 },
+    { day: "Tuesday" as const, eatRatio: 0.91 },
+    { day: "Wednesday" as const, eatRatio: 0.79 },
+    { day: "Thursday" as const, eatRatio: 0.74 },
+    { day: "Friday" as const, eatRatio: 0.88 },
+    { day: "Saturday" as const, eatRatio: 0.82 },
+    { day: "Sunday" as const, eatRatio: 0.93 },
+  ];
+  return ratios.map(({ day, eatRatio }) => {
+    const eating = Math.round(capacity * eatRatio);
+    return {
+      day,
+      eating,
+      skipped: Math.max(0, capacity - eating),
+      total: capacity,
+    };
+  });
+}
+
+export const INITIAL_CHANGE_HISTORY: ChangeHistoryEntry[] = [
+  {
+    id: "chg-1",
+    time12h: "12:12 PM",
+    doneBy: "Ramesh Verma",
+    category: "Surplus",
+    details: "Shared extra Lunch batch (~20 plates) for pickup until 2:45 PM",
+  },
+  {
+    id: "chg-2",
+    time12h: "11:30 AM",
+    doneBy: "Dr. Arvind Sharma",
+    category: "Cutoffs",
+    details: "Lunch headcount lock time confirmed for 11:30 AM",
+  },
+  {
+    id: "chg-3",
+    time12h: "10:40 AM",
+    doneBy: "Sunita Devi",
+    category: "Stock",
+    details: "Flagged Tomatoes (5 kg) & Cooking Oil (4 L) as Low Stock",
+  },
+  {
+    id: "chg-4",
+    time12h: "09:15 AM",
+    doneBy: "Dr. Arvind Sharma",
+    category: "Access",
+    details: "Verified student invite code NORTH-STU-2026 active limit (200)",
+  },
+  {
+    id: "chg-5",
+    time12h: "08:50 AM",
+    doneBy: "Ramesh Verma",
+    category: "Menu",
+    details: "Added Homestyle Chicken Curry option for Monday Lunch Non-Veg",
   },
 ];
 
@@ -1445,10 +1639,12 @@ function clone<T>(val: T): T {
 }
 
 export function buildHostelAData(currentMealId: string): HostelData {
+  const stockItems = buildStockItemsFromInventory(INITIAL_INVENTORY);
   return {
     menu: clone(INITIAL_MENU_DATA),
-    inventory: [...INITIAL_INVENTORY],
+    inventory: stockItems.filter((s) => s.quantity > 0).map((s) => s.name),
     buyList: [...INITIAL_BUY_LIST],
+    stockItems,
     skips: clone(INITIAL_SKIPS),
     feedback: clone(INITIAL_FEEDBACK),
     liveReviews: buildInitialLiveReviews(currentMealId),
@@ -1456,29 +1652,36 @@ export function buildHostelAData(currentMealId: string): HostelData {
     announcements: clone(INITIAL_ANNOUNCEMENTS),
     mealScheduleConfig: clone(INITIAL_MEAL_SCHEDULE_CONFIG),
     draftRatings: {},
+    wasteByMeal: clone(INITIAL_WASTE_BY_MEAL),
+    weeklyExtraSavedKg: 42,
+    headcountHistory: buildInitialHeadcountHistory(120),
+    changeHistory: clone(INITIAL_CHANGE_HISTORY),
   };
 }
 
 export function buildHostelBData(currentMealId: string): HostelData {
+  const bInventory = [
+    "Rice",
+    "Urad Dal",
+    "Wheat Flour",
+    "Dal",
+    "Potatoes",
+    "Onions",
+    "Tomatoes",
+    "Milk",
+    "Paneer",
+    "Soya Chunks",
+    "Eggs",
+    "Curd",
+    "Peanuts",
+    "Semolina",
+  ];
+  const stockItems = buildStockItemsFromInventory(bInventory);
   return {
     menu: clone(HOSTEL_B_MENU_DATA),
-    inventory: [
-      "Rice",
-      "Urad Dal",
-      "Wheat Flour",
-      "Dal",
-      "Potatoes",
-      "Onions",
-      "Tomatoes",
-      "Milk",
-      "Paneer",
-      "Soya Chunks",
-      "Eggs",
-      "Curd",
-      "Peanuts",
-      "Semolina",
-    ],
+    inventory: stockItems.filter((s) => s.quantity > 0).map((s) => s.name),
     buyList: ["Mushroom", "Sweet Corn", "Sprouts", "Banana", "Besan"],
+    stockItems,
     skips: {
       "b-wed-l": ["Kabir Verma"],
     },
@@ -1506,8 +1709,8 @@ export function buildHostelBData(currentMealId: string): HostelData {
         student: "Kabir Verma",
         rating: 4,
         verdict: "worth-going",
-        tags: ["Hot & Fresh"],
-        comment: "South Hall counter is serving hot and fast today.",
+        tags: ["Fresh", "Great Taste"],
+        comment: "South Hall counter is serving fresh and fast today.",
         createdAtLabel: "14m ago",
       },
     ],
@@ -1537,29 +1740,54 @@ export function buildHostelBData(currentMealId: string): HostelData {
         category: "timing",
         title: "South Hall Filter Coffee Machine Maintenance",
         message: "Evening coffee counter opens 15 minutes early today.",
-        effectiveFor: "Today · Snacks",
-        createdAt: "1h ago",
+        mealType: "Snacks",
+        effectiveFor: "Today · 4:45 PM",
+        seenByCount: 61,
+        seenByTotal: 90,
+        createdAt: "11:00 AM",
         status: "active",
         pinned: true,
       },
     ],
     mealScheduleConfig: clone(INITIAL_MEAL_SCHEDULE_CONFIG),
     draftRatings: {},
+    wasteByMeal: [
+      { mealType: "Breakfast", extraPortions: 8, wastedPortions: 2 },
+      { mealType: "Lunch", extraPortions: 11, wastedPortions: 3 },
+      { mealType: "Dinner", extraPortions: 6, wastedPortions: 2 },
+    ],
+    weeklyExtraSavedKg: 26,
+    headcountHistory: buildInitialHeadcountHistory(90),
+    changeHistory: [
+      {
+        id: "chg-b1",
+        time12h: "11:00 AM",
+        doneBy: "South Hall Admin",
+        category: "Menu",
+        details: "Scheduled filter coffee counter 15 mins early for Snacks",
+      },
+    ],
   };
 }
 
-export function createStarterHostelData(hostelId: string): HostelData {
+export function createStarterHostelData(
+  hostelId: string,
+  capacity: number = 120,
+): HostelData {
   const prefix = hostelId.replace(/[^a-zA-Z0-9_-]/g, "");
+  const stockItems = buildStockItemsFromInventory(INITIAL_INVENTORY);
   return {
     menu: INITIAL_MENU_DATA.map((m) => ({
       ...m,
       id: `${prefix}-${m.id}`,
       items: [...m.items],
+      nonVegItems: m.nonVegItems ? [...m.nonVegItems] : undefined,
       lifetimeRating: null,
       lifetimeRatingCount: 0,
     })),
-    inventory: [...INITIAL_INVENTORY],
+    inventory: stockItems.filter((s) => s.quantity > 0).map((s) => s.name),
     buyList: [...INITIAL_BUY_LIST],
+    stockItems,
     skips: {},
     feedback: [],
     liveReviews: [],
@@ -1567,5 +1795,9 @@ export function createStarterHostelData(hostelId: string): HostelData {
     announcements: [],
     mealScheduleConfig: clone(INITIAL_MEAL_SCHEDULE_CONFIG),
     draftRatings: {},
+    wasteByMeal: clone(INITIAL_WASTE_BY_MEAL),
+    weeklyExtraSavedKg: 0,
+    headcountHistory: buildInitialHeadcountHistory(capacity),
+    changeHistory: [],
   };
 }

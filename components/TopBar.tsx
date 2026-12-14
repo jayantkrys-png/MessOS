@@ -114,7 +114,7 @@ export function TopBar() {
 
             <button
               type="button"
-              onClick={logout}
+              onClick={() => logout()}
               className="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface px-3 py-1.5 text-xs font-medium text-ink-primary transition hover:border-ink-secondary/40 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5 text-ink-secondary" />

@@ -39,11 +39,16 @@ export function LandingPage() {
     signUpWithInviteCode,
     createSelfServeHostel,
     enterGuestMode,
+    clearAuthModalInitialTab,
     resetDemo,
   } = useMessStore();
 
-  const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [authTab, setAuthTab] = useState<AuthModalTab>("login");
+  const [authModalOpen, setAuthModalOpen] = useState(
+    Boolean(state.authModalInitialTab),
+  );
+  const [authTab, setAuthTab] = useState<AuthModalTab>(
+    state.authModalInitialTab ?? "login",
+  );
   const [createHostelOpen, setCreateHostelOpen] = useState(false);
   const [demoModalOpen, setDemoModalOpen] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
@@ -77,6 +82,7 @@ export function LandingPage() {
   const [guestDisambiguate, setGuestDisambiguate] = useState(false);
 
   const openAuthModal = (tab: AuthModalTab) => {
+    clearAuthModalInitialTab();
     setAuthTab(tab);
     setLoginError(null);
     setSignupError(null);

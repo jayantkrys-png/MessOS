@@ -17,6 +17,7 @@ import type {
   MealRsvpStatus,
   MealScheduleConfig,
   MealType,
+  StockItem,
   Suggestion,
   TodayPulseStats,
   UserRole,
@@ -602,4 +603,55 @@ export function getFlaggedMealsAndRecommendations(
       catalogCandidate,
     };
   });
+}
+
+export function hasNonVegItems(meal: Meal | null | undefined): boolean {
+  return Boolean(meal?.nonVegItems && meal.nonVegItems.length > 0);
+}
+
+export type StockLevelStatus =
+  | "in-stock"
+  | "low-stock"
+  | "critical"
+  | "out-of-stock";
+
+export function getStockItemStatus(item: StockItem): StockLevelStatus {
+  if (item.quantity <= 0) return "out-of-stock";
+  const ratio = item.maxCapacity > 0 ? item.quantity / item.maxCapacity : 1;
+  if (ratio <= 0.2) return "critical";
+  if (ratio <= 0.4) return "low-stock";
+  return "in-stock";
+}
+
+export function formatCurrentTime12h(date: Date = new Date()): string {
+  return date
+    .toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    })
+    .replace(/\b(am|pm)\b/gi, (m) => m.toUpperCase());
+}
+
+export function getShortHostelLabel(name: string): string {
+  const parts = name.split("—");
+  return (parts.length > 1 ? parts[parts.length - 1] : name).trim();
+}
+
+export function getFeasibleTopSuggestions(
+  suggestions: Suggestion[],
+  inventory: string[],
+  buyList: string[],
+): { suggestion: Suggestion; evaluation: IngredientEvaluation }[] {
+  return suggestions
+    .map((suggestion) => ({
+      suggestion,
+      evaluation: evaluateIngredients(
+        suggestion.ingredients,
+        inventory,
+        buyList,
+      ),
+    }))
+    .filter((entry) => entry.evaluation.isFeasible)
+    .sort((a, b) => b.suggestion.upvoters.length - a.suggestion.upvoters.length);
 }

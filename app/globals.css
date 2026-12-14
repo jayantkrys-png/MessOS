@@ -4,23 +4,33 @@
 :root {
   --canvas: #ffffff;
   --surface: #ffffff;
-  --surface-subtle: #f5f8f6;
+  --surface-subtle: #f8faf8;
   --hairline: #e2e8e3;
   --ink-primary: #141a16;
   --ink-secondary: #5a665e;
   --forest: #14532d;
   --forest-hover: #0f4022;
+  --terracotta: #d95d24;
+  --terracotta-hover: #c24e1a;
+  --crimson: #c92a3e;
+  --teal: #0f766e;
+  --apricot: #fff7f2;
 }
 
 .dark {
   --canvas: #0b0f0d;
-  --surface: #121815;
-  --surface-subtle: #18211c;
-  --hairline: #232e28;
+  --surface: #131916;
+  --surface-subtle: #18201b;
+  --hairline: #222b26;
   --ink-primary: #f2f6f4;
   --ink-secondary: #9aa8a0;
   --forest: #1f7a4c;
   --forest-hover: #258d58;
+  --terracotta: #d95d24;
+  --terracotta-hover: #e56c33;
+  --crimson: #e0485a;
+  --teal: #14b8a6;
+  --apricot: #1b1613;
 }
 
 @theme inline {
@@ -32,6 +42,11 @@
   --color-ink-secondary: var(--ink-secondary);
   --color-forest: var(--forest);
   --color-forest-hover: var(--forest-hover);
+  --color-terracotta: var(--terracotta);
+  --color-terracotta-hover: var(--terracotta-hover);
+  --color-crimson: var(--crimson);
+  --color-teal: var(--teal);
+  --color-apricot: var(--apricot);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

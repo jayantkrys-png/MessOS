@@ -1,50 +1,60 @@
 "use client";
 
-import { Clock, Megaphone, Pin, Utensils } from "lucide-react";
-import { AnnouncementCategoryBadge } from "@/components/ui/Badges";
+import { useState } from "react";
+import { Clock, Flame, Megaphone, X } from "lucide-react";
 import { sortAnnouncementsForDisplay } from "@/lib/logic";
 import { useMessStore } from "@/lib/store";
 
 /**
  * Conditional urgent top banner for Students (strictly view-only).
- * Renders only when an active Surplus Food alert or active pinned notice exists.
+ * Renders warm terracotta-tinted extra food alerts or pinned notices when active.
  */
 export function AnnouncementsBanner() {
   const { hostelData } = useMessStore();
+  const [dismissedIds, setDismissedIds] = useState<string[]>([]);
 
   const urgentItems = sortAnnouncementsForDisplay(
     hostelData.announcements.filter(
-      (a) => a.status === "active" && (a.category === "surplus" || a.pinned),
+      (a) =>
+        a.status === "active" &&
+        (a.category === "surplus" || a.pinned) &&
+        !dismissedIds.includes(a.id),
     ),
   );
 
   if (urgentItems.length === 0) return null;
 
   return (
-    <section aria-label="Urgent Mess Broadcasts" className="space-y-2.5">
+    <section aria-label="Extra Food & Pinned Notices" className="space-y-2.5">
       {urgentItems.map((item) => {
         const isSurplus = item.category === "surplus";
         return (
           <div
             key={item.id}
-            className="rounded-2xl border border-[#D97706]/35 bg-[#D97706]/10 p-4 dark:border-[#F59E0B]/35 dark:bg-[#F59E0B]/10"
+            className="rounded-2xl border border-terracotta/30 bg-apricot p-4"
           >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-              <div className="space-y-1">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#D97706] px-2.5 py-0.5 text-[11px] font-medium text-white dark:bg-[#F59E0B] dark:text-[#0B0F0D]">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-terracotta px-2.5 py-0.5 text-[11px] font-medium text-white">
                     {isSurplus ? (
-                      <Utensils className="h-3 w-3" />
+                      <Flame className="h-3 w-3" />
                     ) : (
                       <Megaphone className="h-3 w-3" />
                     )}
-                    {isSurplus ? "Live Surplus Alert" : "Pinned Notice"}
+                    {isSurplus ? "Extra Food Available" : "Important Notice"}
                   </span>
-                  <AnnouncementCategoryBadge category={item.category} />
-                  {item.pinned && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-2 py-0.5 text-[10px] font-medium text-ink-secondary">
-                      <Pin className="h-2.5 w-2.5" />
-                      Pinned
+
+                  {item.portionsLeft && (
+                    <span className="rounded-full border border-terracotta/30 bg-surface px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-terracotta">
+                      {item.portionsLeft}
+                    </span>
+                  )}
+
+                  {item.effectiveFor && (
+                    <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-ink-secondary">
+                      <Clock className="h-3 w-3" />
+                      {item.effectiveFor}
                     </span>
                   )}
                 </div>
@@ -57,21 +67,16 @@ export function AnnouncementsBanner() {
                 </p>
               </div>
 
-              {(item.portionsLeft || item.effectiveFor) && (
-                <div className="flex flex-wrap gap-1.5 sm:shrink-0 sm:flex-col sm:items-end">
-                  {item.portionsLeft && (
-                    <span className="inline-flex items-center rounded-full border border-[#D97706]/30 bg-surface px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-[#B45309] dark:text-[#FBBF24]">
-                      {item.portionsLeft}
-                    </span>
-                  )}
-                  {item.effectiveFor && (
-                    <span className="inline-flex items-center gap-1 rounded-full border border-hairline bg-surface px-2.5 py-0.5 font-mono text-[11px] tabular-nums text-ink-secondary">
-                      <Clock className="h-3 w-3" />
-                      {item.effectiveFor}
-                    </span>
-                  )}
-                </div>
-              )}
+              <button
+                type="button"
+                onClick={() =>
+                  setDismissedIds((prev) => [...prev, item.id])
+                }
+                aria-label="Dismiss banner"
+                className="shrink-0 rounded-lg border border-hairline bg-surface p-1 text-ink-secondary transition hover:text-ink-primary cursor-pointer"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
             </div>
           </div>
         );

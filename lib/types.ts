@@ -23,13 +23,12 @@ export type AssignableRole = "hostel_super_admin" | "mess_admin" | "student";
 export type UserStatus = "active" | "suspended";
 
 export type AdminTab =
-  | "live_ops"
-  | "headcount"
+  | "today"
+  | "menu_timings"
+  | "stock_requests"
   | "announcements"
-  | "inventory"
-  | "feedback"
-  | "balancer"
-  | "team";
+  | "staff_codes"
+  | "past_records";
 
 export type PulseVerdict = "worth-going" | "skip-it";
 
@@ -45,6 +44,7 @@ export interface Hostel {
   name: string;
   capacity: number;
   status?: "active" | "suspended";
+  allowNewSignups?: boolean;
   createdAt: string;
 }
 
@@ -57,6 +57,8 @@ export interface UserAccount {
   role: Exclude<UserRole, "guest">;
   hostelId: string | null;
   status: UserStatus;
+  reviewsMuted?: boolean;
+  lastActiveAt?: string;
   joinedViaCode: string;
   joinedAt: string;
 }
@@ -110,8 +112,14 @@ export interface Announcement {
   title: string;
   message: string;
   createdAt: string;
+  mealType?: MealType;
+  pickupFrom?: string;
+  pickupUntil?: string;
   effectiveFor?: string;
   portionsLeft?: string;
+  seenByCount?: number;
+  seenByTotal?: number;
+  endReason?: "claimed" | "expired";
   status: AnnouncementStatus;
   pinned: boolean;
 }
@@ -123,6 +131,8 @@ export interface Meal {
   time: string;
   cutoff: string;
   items: string[];
+  /** Optional non-vegetarian items shown when user switches to Non-Veg */
+  nonVegItems?: string[];
   /** Realistic per-serving calorie range estimate, e.g. "~480–540 kcal" */
   kcal: string;
   /** Baseline estimated protein (g) per serving */
@@ -182,10 +192,50 @@ export interface LiveReview {
   createdAtLabel: string;
 }
 
+export type StockCategory = "Dairy" | "Grains" | "Produce" | "Spices & Oils";
+
+export interface StockItem {
+  id: string;
+  name: string;
+  category: StockCategory;
+  quantity: number;
+  unit: string;
+  maxCapacity: number;
+}
+
+export interface MealWasteStat {
+  mealType: "Breakfast" | "Lunch" | "Dinner";
+  extraPortions: number;
+  wastedPortions: number;
+}
+
+export interface DailyHeadcountPoint {
+  day: DayName;
+  eating: number;
+  skipped: number;
+  total: number;
+}
+
+export type ChangeHistoryCategory =
+  | "Cutoffs"
+  | "Stock"
+  | "Access"
+  | "Surplus"
+  | "Menu";
+
+export interface ChangeHistoryEntry {
+  id: string;
+  time12h: string;
+  doneBy: string;
+  category: ChangeHistoryCategory;
+  details: string;
+}
+
 export interface HostelData {
   menu: Meal[];
   inventory: string[];
   buyList: string[];
+  stockItems: StockItem[];
   /** Map of mealId -> array of student display names/labels who opted out */
   skips: Record<string, string[]>;
   feedback: FeedbackEntry[];
@@ -194,6 +244,10 @@ export interface HostelData {
   announcements: Announcement[];
   mealScheduleConfig: MealScheduleConfig;
   draftRatings: Record<string, number>;
+  wasteByMeal: MealWasteStat[];
+  weeklyExtraSavedKg: number;
+  headcountHistory: DailyHeadcountPoint[];
+  changeHistory: ChangeHistoryEntry[];
 }
 
 export type AuthSession =
@@ -218,6 +272,7 @@ export interface MessState {
   adminTab: AdminTab;
   selectedDay: DayName;
   adminDay: DayName;
+  authModalInitialTab?: "login" | "signup" | "guest" | null;
 }
 
 export type IngredientStatus = "in-stock" | "buy-list" | "missing";

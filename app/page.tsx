@@ -6,6 +6,7 @@ import { Toast } from "@/components/Toast";
 import { TopBar } from "@/components/TopBar";
 import { AdminView } from "@/components/admin/AdminView";
 import { LandingPage } from "@/components/auth/LandingPage";
+import { GuestView } from "@/components/guest/GuestView";
 import { PlatformOwnerConsole } from "@/components/owner/PlatformOwnerConsole";
 import { StudentView } from "@/components/student/StudentView";
 import { useMessStore } from "@/lib/store";
@@ -51,7 +52,7 @@ export default function HomePage() {
             </p>
             <button
               type="button"
-              onClick={logout}
+              onClick={() => logout()}
               className="mt-5 rounded-full bg-forest px-5 py-2 text-xs font-medium text-white transition hover:bg-forest-hover cursor-pointer"
             >
               Return to Landing Page
@@ -90,7 +91,17 @@ export default function HomePage() {
     );
   }
 
-  // Verified Student / Read-only Guest (including Platform Owner inspecting Student View)
+  // Dedicated Read-Only Guest View
+  if (effectiveRole === "guest") {
+    return (
+      <>
+        <GuestView />
+        <Toast />
+      </>
+    );
+  }
+
+  // Verified Student View (including Platform Owner inspecting Student View)
   return (
     <>
       {isInspecting && <TopBar />}

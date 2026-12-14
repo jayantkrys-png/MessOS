@@ -12,16 +12,22 @@ import React, {
 } from "react";
 import {
   HOSTEL_B_MENU_DATA,
+  INITIAL_CHANGE_HISTORY,
   INITIAL_HOSTELS,
+  INITIAL_INVENTORY,
   INITIAL_INVITE_CODES,
   INITIAL_MENU_DATA,
   INITIAL_USERS,
+  INITIAL_WASTE_BY_MEAL,
   SWAP_CATALOG,
   buildHostelAData,
   buildHostelBData,
+  buildInitialHeadcountHistory,
+  buildStockItemsFromInventory,
   createStarterHostelData,
 } from "@/data/seed";
 import {
+  formatCurrentTime12h,
   formatJoinedTimestamp,
   formatMinutesTo12h,
   generateInviteCodeString,
@@ -37,6 +43,8 @@ import type {
   AdminTab,
   AnnouncementCategory,
   AssignableRole,
+  ChangeHistoryCategory,
+  ChangeHistoryEntry,
   DayName,
   Hostel,
   HostelData,
@@ -44,6 +52,7 @@ import type {
   MealType,
   MessState,
   PulseVerdict,
+  StockCategory,
   UserAccount,
   UserRole,
 } from "@/lib/types";
@@ -52,6 +61,83 @@ const STORAGE_KEY = "messos_next_app_v4";
 
 function clone<T>(val: T): T {
   return JSON.parse(JSON.stringify(val));
+}
+
+function migrateAdminTab(tab: string | undefined): AdminTab {
+  switch (tab) {
+    case "today":
+    case "menu_timings":
+    case "stock_requests":
+    case "announcements":
+    case "staff_codes":
+    case "past_records":
+      return tab;
+    case "headcount":
+      return "menu_timings";
+    case "inventory":
+    case "feedback":
+    case "balancer":
+      return "stock_requests";
+    case "team":
+      return "staff_codes";
+    default:
+      return "today";
+  }
+}
+
+function normalizeHostelData(
+  data: Partial<HostelData>,
+  capacity: number,
+): HostelData {
+  const inventory = Array.isArray(data.inventory)
+    ? data.inventory
+    : [...INITIAL_INVENTORY];
+  const stockItems =
+    Array.isArray(data.stockItems) && data.stockItems.length > 0
+      ? data.stockItems
+      : buildStockItemsFromInventory(inventory);
+  return {
+    menu: Array.isArray(data.menu) ? data.menu : clone(INITIAL_MENU_DATA),
+    inventory: stockItems.filter((s) => s.quantity > 0).map((s) => s.name),
+    buyList: Array.isArray(data.buyList) ? data.buyList : [],
+    stockItems,
+    skips: data.skips ?? {},
+    feedback: Array.isArray(data.feedback) ? data.feedback : [],
+    liveReviews: Array.isArray(data.liveReviews) ? data.liveReviews : [],
+    suggestions: Array.isArray(data.suggestions) ? data.suggestions : [],
+    announcements: Array.isArray(data.announcements) ? data.announcements : [],
+    mealScheduleConfig: data.mealScheduleConfig!,
+    draftRatings: data.draftRatings ?? {},
+    wasteByMeal:
+      Array.isArray(data.wasteByMeal) && data.wasteByMeal.length > 0
+        ? data.wasteByMeal
+        : clone(INITIAL_WASTE_BY_MEAL),
+    weeklyExtraSavedKg:
+      typeof data.weeklyExtraSavedKg === "number" ? data.weeklyExtraSavedKg : 42,
+    headcountHistory:
+      Array.isArray(data.headcountHistory) && data.headcountHistory.length > 0
+        ? data.headcountHistory
+        : buildInitialHeadcountHistory(capacity),
+    changeHistory: Array.isArray(data.changeHistory)
+      ? data.changeHistory
+      : clone(INITIAL_CHANGE_HISTORY),
+  };
+}
+
+function prependChangeLog(
+  data: HostelData,
+  doneBy: string,
+  category: ChangeHistoryCategory,
+  details: string,
+): ChangeHistoryEntry[] {
+  const entry: ChangeHistoryEntry = {
+    id: `chg-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    time12h: formatCurrentTime12h(),
+    doneBy,
+    category,
+    details,
+  };
+  return [entry, ...(data.changeHistory ?? [])].slice(0, 60);
 }
 
 function createDefaultState(
@@ -70,9 +156,10 @@ function createDefaultState(
       "hostel-a": buildHostelAData(hostelAMealId),
       "hostel-b": buildHostelBData(hostelBMealId),
     },
-    adminTab: "live_ops",
+    adminTab: "today",
     selectedDay: day,
     adminDay: day,
+    authModalInitialTab: null,
   };
 }
 
@@ -98,17 +185,18 @@ function loadClientSnapshot(): MessState {
         const sanitizedUsers = parsed.users.filter(
           (u) => u.id !== "usr-owner-jayant",
         );
+        const normalizedHostelDataById: Record<string, HostelData> = {};
+        for (const [hid, rawData] of Object.entries(parsed.hostelDataById)) {
+          const cap =
+            parsed.hostels.find((h) => h.id === hid)?.capacity ?? 120;
+          normalizedHostelDataById[hid] = normalizeHostelData(rawData, cap);
+        }
         const migrated: MessState = {
           ...parsed,
           users: sanitizedUsers,
+          hostelDataById: normalizedHostelDataById,
+          adminTab: migrateAdminTab(parsed.adminTab as string),
         };
-        if (sanitizedUsers.length !== parsed.users.length) {
-          try {
-            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-          } catch {
-            // Ignore storage quota / sandbox restrictions
-          }
-        }
         clientSnapshot = migrated;
         return clientSnapshot;
       }
@@ -195,6 +283,9 @@ interface NewAnnouncementInput {
   category: AnnouncementCategory;
   title: string;
   message: string;
+  mealType?: MealType;
+  pickupFrom?: string;
+  pickupUntil?: string;
   effectiveFor?: string;
   portionsLeft?: string;
   pinned: boolean;
@@ -235,7 +326,8 @@ interface MessContextValue {
   loginWithPassword: (email: string, password: string) => Promise<ActionResult>;
   signUpWithInviteCode: (input: SignUpInput) => ActionResult;
   enterGuestMode: (hostelId: string) => void;
-  logout: () => void;
+  logout: (initialAuthTab?: "login" | "signup" | "guest") => void;
+  clearAuthModalInitialTab: () => void;
   setAdminTab: (tab: AdminTab) => void;
   setSelectedDay: (day: DayName) => void;
   setAdminDay: (day: DayName) => void;
@@ -257,11 +349,31 @@ interface MessContextValue {
     mealType: MealType,
     patch: Partial<Omit<MealScheduleConfigItem, "mealType">>,
   ) => void;
+  updateMealMenu: (
+    mealId: string,
+    patch: {
+      items: string[];
+      nonVegItems?: string[];
+      time: string;
+      kcal: string;
+    },
+  ) => void;
+  notifyKitchen: (summary?: string) => void;
   addAnnouncement: (input: NewAnnouncementInput) => boolean;
   toggleAnnouncementStatus: (id: string) => void;
+  endAnnouncement: (id: string, reason: "claimed" | "expired") => void;
   togglePinAnnouncement: (id: string) => void;
   deleteAnnouncement: (id: string) => void;
   toggleApproveSuggestion: (sugId: string) => void;
+  adjustStockItem: (itemId: string, delta: number) => void;
+  restockItem: (itemId: string) => void;
+  addStockItem: (input: {
+    name: string;
+    category: StockCategory;
+    quantity: number;
+    unit: string;
+    maxCapacity: number;
+  }) => void;
   addInventoryItem: (item: string) => void;
   removeInventoryItem: (item: string) => void;
   moveToBuyList: (item: string) => void;
@@ -274,6 +386,9 @@ interface MessContextValue {
 
   // Hostel Super Admin Team & Invite Code Controls
   toggleUserStatus: (userId: string) => void;
+  toggleStudentReviewsMuted: (userId: string) => void;
+  removeUserAccount: (userId: string) => void;
+  toggleAllowNewSignups: (hostelId: string) => void;
   generateHostelInviteCode: (input: {
     targetRole: Extract<AssignableRole, "mess_admin" | "student">;
     maxUses: number;
@@ -476,7 +591,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
               ...prev,
               users: [ownerUser, ...withoutDupes],
               session: { mode: "authenticated", userId: ownerUser.id },
-              adminTab: "live_ops",
+              adminTab: "today",
               selectedDay: today,
               adminDay: today,
             };
@@ -509,7 +624,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
       setStoreState((prev) => ({
         ...prev,
         session: { mode: "authenticated", userId: user.id },
-        adminTab: "live_ops",
+        adminTab: "today",
         selectedDay: today,
         adminDay: today,
       }));
@@ -574,6 +689,17 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         };
       }
 
+      const targetHostel = snapshot.hostels.find(
+        (h) => h.id === invite.hostelId,
+      );
+      if (targetHostel?.allowNewSignups === false) {
+        return {
+          ok: false,
+          error:
+            "New sign-ups are currently paused by this hostel's Super Admin.",
+        };
+      }
+
       const newUserId = `usr-${Date.now()}`;
       const newUser: UserAccount = {
         id: newUserId,
@@ -587,6 +713,8 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         role: invite.targetRole,
         hostelId: invite.hostelId,
         status: "active",
+        reviewsMuted: false,
+        lastActiveAt: formatCurrentTime12h(),
         joinedViaCode: invite.code,
         joinedAt: formatJoinedTimestamp(),
       };
@@ -599,7 +727,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
           c.code === invite.code ? { ...c, usedCount: c.usedCount + 1 } : c,
         ),
         session: { mode: "authenticated", userId: newUserId },
-        adminTab: "live_ops",
+        adminTab: "today",
         selectedDay: today,
         adminDay: today,
       }));
@@ -622,14 +750,24 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
     [showToast],
   );
 
-  const logout = useCallback(() => {
-    setStoreState((prev) => ({
-      ...prev,
-      session: null,
-      adminTab: "headcount",
-    }));
-    showToast("Signed out.");
-  }, [showToast]);
+  const logout = useCallback(
+    (initialAuthTab?: "login" | "signup" | "guest") => {
+      setStoreState((prev) => ({
+        ...prev,
+        session: null,
+        adminTab: "today",
+        authModalInitialTab: initialAuthTab ?? null,
+      }));
+      if (!initialAuthTab) {
+        showToast("Signed out.");
+      }
+    },
+    [showToast],
+  );
+
+  const clearAuthModalInitialTab = useCallback(() => {
+    setStoreState((prev) => ({ ...prev, authModalInitialTab: null }));
+  }, []);
 
   const setAdminTab = useCallback((adminTab: AdminTab) => {
     setStoreState((prev) => ({ ...prev, adminTab }));
@@ -757,6 +895,10 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
     (mealId: string, input: LiveReviewInput): boolean => {
       if (isReadOnlyGuest || !currentUser || isSuspendedSession) {
         showToast("Sign in with your hostel invite code to post live reviews.");
+        return false;
+      }
+      if (currentUser.reviewsMuted) {
+        showToast("Reviews are currently muted on your account by Admin.");
         return false;
       }
       if (!input.rating || input.rating < 1 || input.rating > 5) {
@@ -904,6 +1046,18 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
               ...data.mealScheduleConfig,
               [mealType]: nextItem,
             },
+            changeHistory: prependChangeLog(
+              data,
+              currentUser?.fullName ?? "Mess Admin",
+              "Cutoffs",
+              patch.cutoffTimeOverride
+                ? `Updated ${mealType} lock time to ${formatMinutesTo12h(parseTimeToMinutes(patch.cutoffTimeOverride))}`
+                : patch.manualOverride === "force_locked"
+                  ? `Locked ${mealType} count manually`
+                  : patch.manualOverride === "force_open"
+                    ? `Reopened ${mealType} meal count`
+                    : `Reset ${mealType} to automatic lock timing`,
+            ),
           };
         }),
       );
@@ -923,7 +1077,69 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         showToast(`Updated ${mealType} cutoff schedule.`);
       }
     },
-    [showToast],
+    [currentUser?.fullName, showToast],
+  );
+
+  const updateMealMenu = useCallback(
+    (
+      mealId: string,
+      patch: {
+        items: string[];
+        nonVegItems?: string[];
+        time: string;
+        kcal: string;
+      },
+    ) => {
+      setStoreState((prev) =>
+        updateActiveHostelData(prev, (data) => {
+          const target = data.menu.find((m) => m.id === mealId);
+          if (!target) return data;
+          showToast(`Updated ${target.day} ${target.mealType} menu.`);
+          return {
+            ...data,
+            menu: data.menu.map((m) =>
+              m.id === mealId
+                ? {
+                    ...m,
+                    items: patch.items,
+                    nonVegItems:
+                      patch.nonVegItems && patch.nonVegItems.length > 0
+                        ? patch.nonVegItems
+                        : undefined,
+                    time: patch.time,
+                    kcal: patch.kcal,
+                  }
+                : m,
+            ),
+            changeHistory: prependChangeLog(
+              data,
+              currentUser?.fullName ?? "Mess Admin",
+              "Menu",
+              `Updated ${target.day} ${target.mealType} menu (${patch.items.slice(0, 2).join(", ")})`,
+            ),
+          };
+        }),
+      );
+    },
+    [currentUser, showToast],
+  );
+
+  const notifyKitchen = useCallback(
+    (summary?: string) => {
+      setStoreState((prev) =>
+        updateActiveHostelData(prev, (data) => ({
+          ...data,
+          changeHistory: prependChangeLog(
+            data,
+            currentUser?.fullName ?? "Mess Admin",
+            "Menu",
+            summary || "Notified kitchen team of current meal feedback themes",
+          ),
+        })),
+      );
+      showToast("Kitchen staff notified with current feedback summary.");
+    },
+    [currentUser, showToast],
   );
 
   const addAnnouncement = useCallback(
@@ -931,6 +1147,15 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
       const title = input.title.trim();
       const message = input.message.trim();
       if (!title || !message) return false;
+
+      const totalCapacity = activeHostel?.capacity ?? 120;
+      const effectiveStr =
+        input.effectiveFor?.trim() ||
+        (input.pickupFrom && input.pickupUntil
+          ? `From ${input.pickupFrom} · Until ${input.pickupUntil}`
+          : input.pickupUntil
+            ? `Until ${input.pickupUntil}`
+            : undefined);
 
       setStoreState((prev) =>
         updateActiveHostelData(prev, (data) => ({
@@ -941,27 +1166,73 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
               category: input.category,
               title,
               message,
-              effectiveFor: input.effectiveFor?.trim() || undefined,
+              mealType: input.mealType,
+              pickupFrom: input.pickupFrom,
+              pickupUntil: input.pickupUntil,
+              effectiveFor: effectiveStr,
               portionsLeft:
                 input.category === "surplus"
                   ? input.portionsLeft?.trim() || undefined
                   : undefined,
-              createdAt: "Just now",
+              seenByCount: Math.max(8, Math.round(totalCapacity * 0.35)),
+              seenByTotal: totalCapacity,
+              createdAt: formatCurrentTime12h(),
               status: "active",
               pinned: input.pinned,
             },
             ...data.announcements,
           ],
+          changeHistory: prependChangeLog(
+            data,
+            currentUser?.fullName ?? "Mess Admin",
+            input.category === "surplus" ? "Surplus" : "Menu",
+            input.category === "surplus"
+              ? `Shared extra food: ${title}${input.portionsLeft ? ` (${input.portionsLeft})` : ""}`
+              : `Posted notice: ${title}`,
+          ),
         })),
       );
       showToast(
         input.category === "surplus"
-          ? `Broadcasted Surplus Food alert: "${title}".`
-          : `Published announcement: "${title}".`,
+          ? `Shared extra food alert: "${title}".`
+          : `Published notice: "${title}".`,
       );
       return true;
     },
-    [showToast],
+    [activeHostel, currentUser, showToast],
+  );
+
+  const endAnnouncement = useCallback(
+    (id: string, reason: "claimed" | "expired") => {
+      setStoreState((prev) =>
+        updateActiveHostelData(prev, (data) => {
+          const target = data.announcements.find((a) => a.id === id);
+          if (!target) return data;
+          showToast(
+            reason === "claimed"
+              ? `Marked "${target.title}" as All Food Taken.`
+              : `Ended "${target.title}" early.`,
+          );
+          return {
+            ...data,
+            announcements: data.announcements.map((a) =>
+              a.id === id
+                ? { ...a, status: "finished", endReason: reason }
+                : a,
+            ),
+            changeHistory: prependChangeLog(
+              data,
+              currentUser?.fullName ?? "Mess Admin",
+              "Surplus",
+              reason === "claimed"
+                ? `Marked "${target.title}" as All Food Taken`
+                : `Ended notice "${target.title}" early`,
+            ),
+          };
+        }),
+      );
+    },
+    [currentUser, showToast],
   );
 
   const toggleAnnouncementStatus = useCallback(
@@ -1046,6 +1317,124 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
       );
     },
     [showToast],
+  );
+
+  const adjustStockItem = useCallback(
+    (itemId: string, delta: number) => {
+      setStoreState((prev) =>
+        updateActiveHostelData(prev, (data) => {
+          const target = data.stockItems.find((s) => s.id === itemId);
+          if (!target) return data;
+          const nextQty = Math.max(0, target.quantity + delta);
+          const nextStock = data.stockItems.map((s) =>
+            s.id === itemId ? { ...s, quantity: nextQty } : s,
+          );
+          const nextInventory = nextStock
+            .filter((s) => s.quantity > 0)
+            .map((s) => s.name);
+          const crossedZero =
+            (target.quantity > 0 && nextQty === 0) ||
+            (target.quantity === 0 && nextQty > 0);
+          return {
+            ...data,
+            stockItems: nextStock,
+            inventory: nextInventory,
+            changeHistory: crossedZero
+              ? prependChangeLog(
+                  data,
+                  currentUser?.fullName ?? "Mess Admin",
+                  "Stock",
+                  nextQty === 0
+                    ? `${target.name} marked Out of Stock`
+                    : `${target.name} back in stock (${nextQty} ${target.unit})`,
+                )
+              : data.changeHistory,
+          };
+        }),
+      );
+    },
+    [currentUser],
+  );
+
+  const restockItem = useCallback(
+    (itemId: string) => {
+      setStoreState((prev) =>
+        updateActiveHostelData(prev, (data) => {
+          const target = data.stockItems.find((s) => s.id === itemId);
+          if (!target) return data;
+          const nextStock = data.stockItems.map((s) =>
+            s.id === itemId ? { ...s, quantity: s.maxCapacity } : s,
+          );
+          showToast(
+            `Restocked ${target.name} to ${target.maxCapacity} ${target.unit}.`,
+          );
+          return {
+            ...data,
+            stockItems: nextStock,
+            inventory: nextStock
+              .filter((s) => s.quantity > 0)
+              .map((s) => s.name),
+            changeHistory: prependChangeLog(
+              data,
+              currentUser?.fullName ?? "Mess Admin",
+              "Stock",
+              `Restocked ${target.name} to ${target.maxCapacity} ${target.unit}`,
+            ),
+          };
+        }),
+      );
+    },
+    [currentUser, showToast],
+  );
+
+  const addStockItem = useCallback(
+    (input: {
+      name: string;
+      category: StockCategory;
+      quantity: number;
+      unit: string;
+      maxCapacity: number;
+    }) => {
+      const name = input.name.trim();
+      if (!name) return;
+      const qty = Math.max(0, Math.round(input.quantity));
+      const maxCap = Math.max(qty || 10, Math.round(input.maxCapacity || 25));
+      setStoreState((prev) =>
+        updateActiveHostelData(prev, (data) => {
+          if (data.stockItems.some((s) => norm(s.name) === norm(name))) {
+            showToast(`"${name}" is already tracked in Kitchen Stock.`);
+            return data;
+          }
+          const nextStock = [
+            {
+              id: `stk-${Date.now()}`,
+              name,
+              category: input.category,
+              quantity: qty,
+              unit: input.unit || "kg",
+              maxCapacity: maxCap,
+            },
+            ...data.stockItems,
+          ];
+          showToast(`Added "${name}" to Kitchen Stock.`);
+          return {
+            ...data,
+            stockItems: nextStock,
+            inventory: nextStock
+              .filter((s) => s.quantity > 0)
+              .map((s) => s.name),
+            buyList: data.buyList.filter((i) => norm(i) !== norm(name)),
+            changeHistory: prependChangeLog(
+              data,
+              currentUser?.fullName ?? "Mess Admin",
+              "Stock",
+              `Added ${name} (${qty} ${input.unit || "kg"}) to Kitchen Stock`,
+            ),
+          };
+        }),
+      );
+    },
+    [currentUser, showToast],
   );
 
   const addInventoryItem = useCallback(
@@ -1243,6 +1632,96 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
   );
 
   // Hostel Super Admin Team & Invite Code Controls
+  const toggleStudentReviewsMuted = useCallback(
+    (userId: string) => {
+      setStoreState((prev) => {
+        const target = prev.users.find((u) => u.id === userId);
+        if (!target) return prev;
+        const nextMuted = !target.reviewsMuted;
+        showToast(
+          nextMuted
+            ? `Muted reviews for ${target.fullName}.`
+            : `Unmuted reviews for ${target.fullName}.`,
+        );
+        const updatedState: MessState = {
+          ...prev,
+          users: prev.users.map((u) =>
+            u.id === userId ? { ...u, reviewsMuted: nextMuted } : u,
+          ),
+        };
+        return updateActiveHostelData(updatedState, (data) => ({
+          ...data,
+          changeHistory: prependChangeLog(
+            data,
+            currentUser?.fullName ?? "Hostel Super Admin",
+            "Access",
+            `${nextMuted ? "Muted" : "Unmuted"} reviews for ${target.fullName}`,
+          ),
+        }));
+      });
+    },
+    [currentUser, showToast],
+  );
+
+  const removeUserAccount = useCallback(
+    (userId: string) => {
+      setStoreState((prev) => {
+        const target = prev.users.find((u) => u.id === userId);
+        if (!target) return prev;
+        if (currentUser && target.id === currentUser.id) {
+          showToast("You cannot remove your own account.");
+          return prev;
+        }
+        showToast(`Removed ${target.fullName} from roster.`);
+        const updatedState: MessState = {
+          ...prev,
+          users: prev.users.filter((u) => u.id !== userId),
+        };
+        return updateActiveHostelData(updatedState, (data) => ({
+          ...data,
+          changeHistory: prependChangeLog(
+            data,
+            currentUser?.fullName ?? "Hostel Super Admin",
+            "Access",
+            `Removed ${target.fullName} (${target.role === "mess_admin" ? "Mess Staff" : "Student"})`,
+          ),
+        }));
+      });
+    },
+    [currentUser, showToast],
+  );
+
+  const toggleAllowNewSignups = useCallback(
+    (hostelId: string) => {
+      setStoreState((prev) => {
+        const target = prev.hostels.find((h) => h.id === hostelId);
+        if (!target) return prev;
+        const nextAllowed = target.allowNewSignups === false;
+        showToast(
+          nextAllowed
+            ? "New student & staff sign-ups enabled."
+            : "New student & staff sign-ups paused.",
+        );
+        const updated: MessState = {
+          ...prev,
+          hostels: prev.hostels.map((h) =>
+            h.id === hostelId ? { ...h, allowNewSignups: nextAllowed } : h,
+          ),
+        };
+        return updateActiveHostelData(updated, (data) => ({
+          ...data,
+          changeHistory: prependChangeLog(
+            data,
+            currentUser?.fullName ?? "Hostel Super Admin",
+            "Access",
+            nextAllowed ? "Enabled new hostel sign-ups" : "Paused new hostel sign-ups",
+          ),
+        }));
+      });
+    },
+    [currentUser, showToast],
+  );
+
   const toggleUserStatus = useCallback(
     (userId: string) => {
       setStoreState((prev) => {
@@ -1409,7 +1888,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         ],
         hostelDataById: {
           ...prev.hostelDataById,
-          [hostelId]: createStarterHostelData(hostelId),
+          [hostelId]: createStarterHostelData(hostelId, capacity),
         },
         inviteCodes: [
           {
@@ -1519,7 +1998,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         ],
         hostelDataById: {
           ...prev.hostelDataById,
-          [hostelId]: createStarterHostelData(hostelId),
+          [hostelId]: createStarterHostelData(hostelId, capacity),
         },
         inviteCodes: [
           {
@@ -1536,7 +2015,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         ],
         users: [newUser, ...prev.users],
         session: { mode: "authenticated", userId: newUserId },
-        adminTab: "live_ops",
+        adminTab: "today",
         selectedDay: today,
         adminDay: today,
       }));
@@ -1559,7 +2038,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
             inspectingHostelId: hostelId,
             inspectingView: view,
           },
-          adminTab: "live_ops",
+          adminTab: "today",
           selectedDay: today,
           adminDay: today,
         };
@@ -1610,6 +2089,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         signUpWithInviteCode,
         enterGuestMode,
         logout,
+        clearAuthModalInitialTab,
         setAdminTab,
         setSelectedDay,
         setAdminDay,
@@ -1620,11 +2100,17 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         addSuggestion,
         toggleUpvote,
         updateMealScheduleConfig,
+        updateMealMenu,
+        notifyKitchen,
         addAnnouncement,
         toggleAnnouncementStatus,
+        endAnnouncement,
         togglePinAnnouncement,
         deleteAnnouncement,
         toggleApproveSuggestion,
+        adjustStockItem,
+        restockItem,
+        addStockItem,
         addInventoryItem,
         removeInventoryItem,
         moveToBuyList,
@@ -1635,6 +2121,9 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         applyCatalogSwap,
         applySuggestionSwap,
         toggleUserStatus,
+        toggleStudentReviewsMuted,
+        removeUserAccount,
+        toggleAllowNewSignups,
         generateHostelInviteCode,
         toggleInviteCodeActive,
         rotateInviteCode,
