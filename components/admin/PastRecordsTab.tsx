@@ -204,8 +204,8 @@ export function PastRecordsTab() {
       {/* Middle Card: HEADCOUNT HISTORY (Interactive Line/Area Chart) */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-            HEADCOUNT HISTORY
+          <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+            Headcount History
           </h2>
           <span className="font-mono text-xs tabular-nums text-ink-secondary">
             Capacity {capacity}
@@ -348,8 +348,8 @@ export function PastRecordsTab() {
       {/* Bottom Card: CHANGE HISTORY */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-            CHANGE HISTORY
+          <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+            Change History
           </h2>
 
           <div className="relative w-full sm:w-64">

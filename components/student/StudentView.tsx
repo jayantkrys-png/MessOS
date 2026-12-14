@@ -319,11 +319,11 @@ export function StudentView() {
               <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
                 {/* Header Row + Conditional Veg | Non-Veg */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-forest/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-forest dark:text-[#4ADE80]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-forest dark:bg-[#4ADE80]" />
-                      {activeMeal.mealType.toUpperCase()} · SERVING NOW
-                    </span>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h1 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-ink-primary">
+                      <span className="h-2 w-2 rounded-full bg-forest dark:bg-[#4ADE80]" />
+                      {activeMeal.mealType} · Serving Now
+                    </h1>
                     <span className="font-mono text-xs tabular-nums text-ink-secondary">
                       {formatServiceWindow12h(activeMeal.time)}
                     </span>
@@ -448,8 +448,8 @@ export function StudentView() {
               {/* COMPACT LOWER CARD: UP NEXT TODAY */}
               <section className="rounded-2xl border border-hairline bg-surface p-4 sm:p-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                    UP NEXT TODAY
+                  <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+                    Up Next Today
                   </h2>
                   <button
                     type="button"
@@ -481,7 +481,7 @@ export function StudentView() {
                       >
                         <div className="min-w-0 flex-1 space-y-0.5">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-semibold text-ink-primary">
+                            <span className="text-base font-medium text-ink-primary">
                               {meal.mealType}
                             </span>
                             <span className="inline-flex items-center gap-1 font-mono text-[11px] tabular-nums text-ink-secondary">
@@ -539,8 +539,8 @@ export function StudentView() {
               {/* RATE TODAY'S MEAL */}
               <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
                 <div className="mb-4 border-b border-hairline pb-3">
-                  <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                    RATE TODAY&apos;S {activeMeal.mealType.toUpperCase()}
+                  <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+                    Rate Today&apos;s {activeMeal.mealType}
                   </h2>
                 </div>
 
@@ -621,8 +621,8 @@ export function StudentView() {
               {/* COMPACT LIVE MEAL SCORE CARD */}
               <section className="rounded-2xl border border-hairline bg-surface p-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                    LIVE MEAL SCORE
+                  <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+                    Live Meal Score
                   </h2>
                   <span className="font-mono text-[11px] tabular-nums text-ink-secondary">
                     {activeTodayStats?.count ?? 0} reviews today
@@ -674,27 +674,32 @@ export function StudentView() {
         {/* TAB 2: WEEK */}
         {studentTab === "week" && (
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface p-4">
-              <div className="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
-                {DAYS.map((day) => {
-                  const active = day === state.selectedDay;
-                  const isToday = hydrated && day === todayName;
-                  return (
-                    <button
-                      key={day}
-                      type="button"
-                      onClick={() => setSelectedDay(day)}
-                      className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
-                        active
-                          ? "border-forest bg-forest text-white"
-                          : "border-hairline bg-surface-subtle text-ink-secondary hover:text-ink-primary"
-                      }`}
-                    >
-                      {day.slice(0, 3)}
-                      {isToday ? " · Today" : ""}
-                    </button>
-                  );
-                })}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-hairline bg-surface p-4 sm:px-5">
+              <div className="flex flex-wrap items-center gap-3">
+                <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+                  Today&apos;s Menu · {state.selectedDay}
+                </h2>
+                <div className="no-scrollbar flex gap-1 overflow-x-auto pb-0.5">
+                  {DAYS.map((day) => {
+                    const active = day === state.selectedDay;
+                    const isToday = hydrated && day === todayName;
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        onClick={() => setSelectedDay(day)}
+                        className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                          active
+                            ? "border-forest bg-forest text-white"
+                            : "border-hairline bg-surface-subtle text-ink-secondary hover:text-ink-primary"
+                        }`}
+                      >
+                        {day.slice(0, 3)}
+                        {isToday ? " · Today" : ""}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div className="inline-flex rounded-full border border-hairline bg-surface-subtle p-0.5 text-xs">

@@ -112,8 +112,8 @@ export function StockRequestsTab() {
       {/* LEFT (7 cols): KITCHEN STOCK */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-            KITCHEN STOCK
+          <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+            Kitchen Stock
           </h2>
           <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tabular-nums">
             <span className="rounded-full bg-crimson/10 px-2.5 py-0.5 font-medium text-crimson">
@@ -318,8 +318,8 @@ export function StockRequestsTab() {
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
         <div>
           <div className="mb-4 border-b border-hairline pb-3">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-              STUDENT DISH DEMAND
+            <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+              Student Dish Demand
             </h2>
           </div>
 

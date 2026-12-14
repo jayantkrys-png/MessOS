@@ -515,9 +515,9 @@ export function AdminView() {
                   <div>
                     {/* Header */}
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                        {activeMeal.mealType.toUpperCase()} COUNT
-                      </span>
+                      <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+                        {activeMeal.mealType} Count
+                      </h2>
                       <span className="font-mono text-xs font-medium tabular-nums text-ink-secondary">
                         {activeHc.pct}% Eating · {activeHc.skipping} Skipped
                       </span>
@@ -566,8 +566,8 @@ export function AdminView() {
                     {/* Hairline Divider -> SERVING NOW + Conditional Veg | Non-Veg */}
                     <div className="mt-5 border-t border-hairline pt-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="font-mono text-[11px] font-semibold uppercase tracking-wider tabular-nums text-ink-secondary">
-                          SERVING NOW · {formatServiceWindow12h(activeMeal.time)}
+                        <span className="font-mono text-xs font-medium tabular-nums text-ink-secondary">
+                          Serving Now · {formatServiceWindow12h(activeMeal.time)}
                         </span>
 
                         <div className="inline-flex rounded-full border border-hairline bg-surface-subtle p-0.5 text-[11px]">
@@ -671,9 +671,9 @@ export function AdminView() {
                 <section className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
                   <div className="space-y-5">
                     <div className="border-b border-hairline pb-3">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                        RATING &amp; REVIEW SUMMARY
-                      </span>
+                      <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+                        Rating &amp; Review Summary
+                      </h2>
                     </div>
 
                     {/* Top Side-by-Side Scores */}
@@ -784,9 +784,9 @@ export function AdminView() {
               >
                 {/* Card 1: EXTRA & WASTED FOOD */}
                 <section className="rounded-2xl border border-hairline bg-surface p-5">
-                  <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                      EXTRA &amp; WASTED FOOD
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+                      Extra &amp; Wasted Food
                     </h2>
                     <div className="flex items-center gap-3 text-[10px] text-ink-secondary">
                       <span className="inline-flex items-center gap-1">
@@ -843,8 +843,8 @@ export function AdminView() {
 
                 {/* Card 2: TOP REQUESTED DISHES */}
                 <section className="rounded-2xl border border-hairline bg-surface p-5">
-                  <div className="mb-4 flex items-center justify-between">
-                    <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                  <div className="mb-4 flex items-center justify-between gap-2">
+                    <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
                       Top Requested Dishes
                     </h2>
                     <button
@@ -894,8 +894,8 @@ export function AdminView() {
                 {/* Card 3 (SUPER ADMIN ONLY): MESS STAFF */}
                 {isSuperAdmin && (
                   <section className="rounded-2xl border border-hairline bg-surface p-5">
-                    <div className="mb-4 flex items-center justify-between">
-                      <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
                         Mess Staff
                       </h2>
                       <button

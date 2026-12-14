@@ -75,33 +75,33 @@ export function MenuTimingsTab() {
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
       {/* LEFT (7 cols): TODAY'S MENU */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-hairline pb-3">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-            TODAY&apos;S MENU · {state.adminDay.toUpperCase()}
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
+          <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+            Today&apos;s Menu · {state.adminDay}
           </h2>
-        </div>
 
-        {/* Mon–Sun Day Pills */}
-        <div className="no-scrollbar -mx-1 mb-5 flex gap-1.5 overflow-x-auto px-1 pb-1">
-          {DAYS.map((day) => {
-            const active = day === state.adminDay;
-            const isToday = hydrated && day === todayName;
-            return (
-              <button
-                key={day}
-                type="button"
-                onClick={() => setAdminDay(day)}
-                className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                  active
-                    ? "border-forest bg-forest text-white"
-                    : "border-hairline bg-surface-subtle text-ink-secondary hover:text-ink-primary"
-                }`}
-              >
-                {day.slice(0, 3)}
-                {isToday ? " · Today" : ""}
-              </button>
-            );
-          })}
+          {/* Mon–Sun Day Pills on same header row */}
+          <div className="no-scrollbar flex gap-1 overflow-x-auto pb-0.5">
+            {DAYS.map((day) => {
+              const active = day === state.adminDay;
+              const isToday = hydrated && day === todayName;
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  onClick={() => setAdminDay(day)}
+                  className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                    active
+                      ? "border-forest bg-forest text-white"
+                      : "border-hairline bg-surface-subtle text-ink-secondary hover:text-ink-primary"
+                  }`}
+                >
+                  {day.slice(0, 3)}
+                  {isToday ? " · Today" : ""}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* 4 Meal Rows */}
@@ -118,7 +118,7 @@ export function MenuTimingsTab() {
               >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-ink-primary">
+                    <span className="text-base font-medium text-ink-primary">
                       {meal.mealType}
                     </span>
                     {isLiveNow && (
@@ -164,8 +164,8 @@ export function MenuTimingsTab() {
       {/* RIGHT (5 cols): MEAL LOCK TIMINGS */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
         <div className="mb-4 border-b border-hairline pb-3">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-            MEAL LOCK TIMINGS
+          <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+            Meal Lock Timings
           </h2>
         </div>
 

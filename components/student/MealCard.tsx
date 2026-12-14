@@ -74,7 +74,7 @@ export function MealCard({
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-base font-semibold text-ink-primary">
+              <h3 className="text-base font-medium text-ink-primary">
                 {meal.mealType}
               </h3>
               {isCurrent && (

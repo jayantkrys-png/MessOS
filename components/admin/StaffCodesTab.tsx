@@ -84,8 +84,8 @@ export function StaffCodesTab() {
         {/* LEFT (7 cols): MESS STAFF */}
         <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
           <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-              MESS STAFF
+            <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+              Mess Staff
             </h2>
             <span className="rounded-full bg-forest/10 px-2.5 py-0.5 font-mono text-[11px] font-medium tabular-nums text-forest dark:text-[#4ADE80]">
               {messStaff.length} staff
@@ -163,8 +163,8 @@ export function StaffCodesTab() {
         {/* RIGHT (5 cols): HOSTEL INVITE CODES */}
         <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
           <div className="mb-4 border-b border-hairline pb-3">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-              HOSTEL INVITE CODES
+            <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+              Hostel Invite Codes
             </h2>
           </div>
 
@@ -258,8 +258,8 @@ export function StaffCodesTab() {
       {/* BOTTOM FULL-WIDTH CARD: ALL STUDENTS MODERATION TABLE */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-          <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-            ALL STUDENTS
+          <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+            All Students
           </h2>
 
           <div className="relative w-full sm:w-64">

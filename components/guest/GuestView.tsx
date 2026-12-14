@@ -155,9 +155,34 @@ export function GuestView() {
           {/* LEFT PRIMARY CARD (7 cols): TODAY'S MENU */}
           <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-              <h1 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                TODAY&apos;S MENU · {state.selectedDay.toUpperCase()}
-              </h1>
+              <div className="flex flex-wrap items-center gap-3">
+                <h1 className="text-lg font-semibold tracking-tight text-ink-primary">
+                  Today&apos;s Menu · {state.selectedDay}
+                </h1>
+
+                {/* Mon–Sun Day Pills on same header row (Active day in Burnt Orange #D95D24) */}
+                <div className="no-scrollbar flex gap-1 overflow-x-auto pb-0.5">
+                  {DAYS.map((day) => {
+                    const active = day === state.selectedDay;
+                    const isToday = hydrated && day === todayName;
+                    return (
+                      <button
+                        key={day}
+                        type="button"
+                        onClick={() => setSelectedDay(day)}
+                        className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
+                          active
+                            ? "border-terracotta bg-terracotta text-white"
+                            : "border-hairline bg-surface-subtle text-ink-secondary hover:text-ink-primary"
+                        }`}
+                      >
+                        {day.slice(0, 3)}
+                        {isToday ? " · Today" : ""}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
               {/* Conditional Veg | Non-Veg Toggle */}
               <div className="inline-flex rounded-full border border-hairline bg-surface-subtle p-0.5 text-xs">
@@ -188,29 +213,6 @@ export function GuestView() {
               </div>
             </div>
 
-            {/* Mon–Sun Day Pills (Active day in Burnt Orange #D95D24) */}
-            <div className="no-scrollbar -mx-1 mb-5 flex gap-1.5 overflow-x-auto px-1 pb-1">
-              {DAYS.map((day) => {
-                const active = day === state.selectedDay;
-                const isToday = hydrated && day === todayName;
-                return (
-                  <button
-                    key={day}
-                    type="button"
-                    onClick={() => setSelectedDay(day)}
-                    className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition cursor-pointer ${
-                      active
-                        ? "border-terracotta bg-terracotta text-white"
-                        : "border-hairline bg-surface-subtle text-ink-secondary hover:text-ink-primary"
-                    }`}
-                  >
-                    {day.slice(0, 3)}
-                    {isToday ? " · Today" : ""}
-                  </button>
-                );
-              })}
-            </div>
-
             {/* 4 Clean Read-Only Meal Rows */}
             <div className="space-y-3">
               {dayMeals.map((meal) => {
@@ -236,7 +238,7 @@ export function GuestView() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-ink-primary">
+                        <span className="text-base font-medium text-ink-primary">
                           {meal.mealType}
                         </span>
                         {isLive && (
@@ -288,8 +290,8 @@ export function GuestView() {
             {/* TOP CARD: HOSTEL DINING SNAPSHOT */}
             <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
               <div className="mb-4 border-b border-hairline pb-3">
-                <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                  HOSTEL DINING SNAPSHOT
+                <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+                  Hostel Dining Snapshot
                 </h2>
               </div>
 
@@ -367,7 +369,7 @@ export function GuestView() {
 
             {/* BOTTOM CARD: Live in <Hostel>? */}
             <section className="rounded-2xl border border-terracotta/25 bg-apricot p-5 sm:p-6">
-              <h2 className="text-base font-semibold text-ink-primary">
+              <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
                 Live in {shortHostel}?
               </h2>
               <p className="mt-1 text-xs text-ink-secondary">

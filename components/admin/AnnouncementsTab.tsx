@@ -102,8 +102,8 @@ export function AnnouncementsTab() {
         {/* LEFT (7 cols): SEND A NOTICE */}
         <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-7">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-hairline pb-3">
-            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-              SEND A NOTICE
+            <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
+              Send a Notice
             </h2>
             <div className="inline-flex rounded-full border border-hairline bg-surface-subtle p-0.5 text-xs">
               <button
@@ -292,7 +292,7 @@ export function AnnouncementsTab() {
         <section className="flex flex-col justify-between rounded-2xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-5">
           <div>
             <div className="mb-4 border-b border-hairline pb-3">
-              <h2 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
+              <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
                 Showing to Students Now
               </h2>
             </div>
@@ -380,9 +380,9 @@ export function AnnouncementsTab() {
       {/* BOTTOM FULL-WIDTH CARD: RECENT BROADCAST HISTORY */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
         <div className="mb-4 flex items-center justify-between border-b border-hairline pb-3">
-          <h3 className="text-sm font-semibold text-ink-primary">
+          <h2 className="text-lg font-semibold tracking-tight text-ink-primary">
             Recent Broadcast History
-          </h3>
+          </h2>
           <span className="font-mono text-xs tabular-nums text-ink-secondary">
             {hostelData.announcements.length} total
           </span>
