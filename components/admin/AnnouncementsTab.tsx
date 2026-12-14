@@ -23,7 +23,7 @@ export function AnnouncementsTab() {
   const [noticeCategory, setNoticeCategory] =
     useState<Exclude<AnnouncementCategory, "surplus">>("timing");
   const [title, setTitle] = useState("");
-  const [portionsLeft, setPortionsLeft] = useState("~20 plates");
+  const [portionsLeft, setPortionsLeft] = useState("~20 servings");
   const [pickupFrom, setPickupFrom] = useState("2:00 PM");
   const [pickupUntil, setPickupUntil] = useState("2:45 PM");
   const [message, setMessage] = useState("");
@@ -170,7 +170,7 @@ export function AnnouncementsTab() {
                     type="text"
                     value={portionsLeft}
                     onChange={(e) => setPortionsLeft(e.target.value)}
-                    placeholder="e.g. ~20 plates"
+                    placeholder="e.g. ~20 servings"
                     className="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 font-mono text-sm text-ink-primary outline-none focus:border-forest"
                   />
                 </label>

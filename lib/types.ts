@@ -201,6 +201,8 @@ export interface StockItem {
   quantity: number;
   unit: string;
   maxCapacity: number;
+  lastUpdated12h?: string;
+  updatedBy?: string;
 }
 
 export interface MealWasteStat {
@@ -214,6 +216,10 @@ export interface DailyHeadcountPoint {
   eating: number;
   skipped: number;
   total: number;
+  surplusLeftServings?: number;
+  surplusSavedServings?: number;
+  wastedServings?: number;
+  avgRating?: number;
 }
 
 export type ChangeHistoryCategory =
@@ -245,7 +251,7 @@ export interface HostelData {
   mealScheduleConfig: MealScheduleConfig;
   draftRatings: Record<string, number>;
   wasteByMeal: MealWasteStat[];
-  weeklyExtraSavedKg: number;
+  weeklyExtraSavedServings: number;
   headcountHistory: DailyHeadcountPoint[];
   changeHistory: ChangeHistoryEntry[];
 }

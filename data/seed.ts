@@ -1433,7 +1433,7 @@ export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
     message:
       "Fresh extra batch available at Counter 2. Bring your hostel ID before pickup ends.",
     mealType: "Lunch",
-    portionsLeft: "~20 plates",
+    portionsLeft: "~20 servings",
     pickupFrom: "2:00 PM",
     pickupUntil: "2:45 PM",
     effectiveFor: "From 2:00 PM · Until 2:45 PM",
@@ -1477,7 +1477,7 @@ export const INITIAL_ANNOUNCEMENTS: Announcement[] = [
     title: "Morning Poha & Sprouts Extra Counter",
     message: "Extra breakfast trays cleared neatly at Main Counter.",
     mealType: "Breakfast",
-    portionsLeft: "~14 plates",
+    portionsLeft: "~14 servings",
     pickupFrom: "9:20 AM",
     pickupUntil: "9:50 AM",
     effectiveFor: "From 9:20 AM · Until 9:50 AM",
@@ -1563,6 +1563,8 @@ export function buildStockItemsFromInventory(inventory: string[]): StockItem[] {
       quantity: p?.quantity ?? 16,
       unit: p?.unit ?? "kg",
       maxCapacity: p?.maxCapacity ?? 25,
+      lastUpdated12h: idx % 2 === 0 ? "10:40 AM" : "9:15 AM",
+      updatedBy: idx % 2 === 0 ? "Sunita Devi" : "Ramesh Verma",
     };
   });
 }
@@ -1570,28 +1572,33 @@ export function buildStockItemsFromInventory(inventory: string[]): StockItem[] {
 export const INITIAL_WASTE_BY_MEAL: MealWasteStat[] = [
   { mealType: "Breakfast", extraPortions: 12, wastedPortions: 4 },
   { mealType: "Lunch", extraPortions: 18, wastedPortions: 6 },
-  { mealType: "Dinner", extraPortions: 9, wastedPortions: 3 },
+  { mealType: "Dinner", extraPortions: 15, wastedPortions: 2 },
 ];
 
 export function buildInitialHeadcountHistory(
   capacity: number,
 ): DailyHeadcountPoint[] {
   const ratios = [
-    { day: "Monday" as const, eatRatio: 0.87 },
-    { day: "Tuesday" as const, eatRatio: 0.91 },
-    { day: "Wednesday" as const, eatRatio: 0.79 },
-    { day: "Thursday" as const, eatRatio: 0.74 },
-    { day: "Friday" as const, eatRatio: 0.88 },
-    { day: "Saturday" as const, eatRatio: 0.82 },
-    { day: "Sunday" as const, eatRatio: 0.93 },
+    { day: "Monday" as const, eatRatio: 0.87, left: 48, saved: 42, wasted: 6, rating: 4.1 },
+    { day: "Tuesday" as const, eatRatio: 0.91, left: 44, saved: 40, wasted: 4, rating: 4.4 },
+    { day: "Wednesday" as const, eatRatio: 0.79, left: 56, saved: 48, wasted: 8, rating: 3.9 },
+    { day: "Thursday" as const, eatRatio: 0.74, left: 62, saved: 52, wasted: 10, rating: 3.6 },
+    { day: "Friday" as const, eatRatio: 0.88, left: 46, saved: 43, wasted: 3, rating: 4.2 },
+    { day: "Saturday" as const, eatRatio: 0.82, left: 52, saved: 45, wasted: 7, rating: 4.0 },
+    { day: "Sunday" as const, eatRatio: 0.93, left: 54, saved: 50, wasted: 4, rating: 4.5 },
   ];
-  return ratios.map(({ day, eatRatio }) => {
+  const scale = capacity / 120;
+  return ratios.map(({ day, eatRatio, left, saved, wasted, rating }) => {
     const eating = Math.round(capacity * eatRatio);
     return {
       day,
       eating,
       skipped: Math.max(0, capacity - eating),
       total: capacity,
+      surplusLeftServings: Math.round(left * scale),
+      surplusSavedServings: Math.round(saved * scale),
+      wastedServings: Math.max(1, Math.round(wasted * scale)),
+      avgRating: rating,
     };
   });
 }
@@ -1602,7 +1609,7 @@ export const INITIAL_CHANGE_HISTORY: ChangeHistoryEntry[] = [
     time12h: "12:12 PM",
     doneBy: "Ramesh Verma",
     category: "Surplus",
-    details: "Shared extra Lunch batch (~20 plates) for pickup until 2:45 PM",
+    details: "Shared extra Lunch batch (~20 servings) for pickup until 2:45 PM",
   },
   {
     id: "chg-2",
@@ -1653,7 +1660,7 @@ export function buildHostelAData(currentMealId: string): HostelData {
     mealScheduleConfig: clone(INITIAL_MEAL_SCHEDULE_CONFIG),
     draftRatings: {},
     wasteByMeal: clone(INITIAL_WASTE_BY_MEAL),
-    weeklyExtraSavedKg: 42,
+    weeklyExtraSavedServings: 320,
     headcountHistory: buildInitialHeadcountHistory(120),
     changeHistory: clone(INITIAL_CHANGE_HISTORY),
   };
@@ -1756,7 +1763,7 @@ export function buildHostelBData(currentMealId: string): HostelData {
       { mealType: "Lunch", extraPortions: 11, wastedPortions: 3 },
       { mealType: "Dinner", extraPortions: 6, wastedPortions: 2 },
     ],
-    weeklyExtraSavedKg: 26,
+    weeklyExtraSavedServings: 210,
     headcountHistory: buildInitialHeadcountHistory(90),
     changeHistory: [
       {
@@ -1796,7 +1803,7 @@ export function createStarterHostelData(
     mealScheduleConfig: clone(INITIAL_MEAL_SCHEDULE_CONFIG),
     draftRatings: {},
     wasteByMeal: clone(INITIAL_WASTE_BY_MEAL),
-    weeklyExtraSavedKg: 0,
+    weeklyExtraSavedServings: 0,
     headcountHistory: buildInitialHeadcountHistory(capacity),
     changeHistory: [],
   };

@@ -83,7 +83,7 @@ export function AdminView() {
   const [surplusModalOpen, setSurplusModalOpen] = useState(false);
   const [surplusMeal, setSurplusMeal] = useState<MealType>("Lunch");
   const [surplusTitle, setSurplusTitle] = useState("");
-  const [surplusPortions, setSurplusPortions] = useState("~20 plates");
+  const [surplusPortions, setSurplusPortions] = useState("~20 servings");
   const [surplusFrom, setSurplusFrom] = useState("2:00 PM");
   const [surplusUntil, setSurplusUntil] = useState("2:45 PM");
   const [surplusMessage, setSurplusMessage] = useState("");
@@ -817,8 +817,8 @@ export function AdminView() {
                               {row.mealType}
                             </span>
                             <span className="font-mono text-[11px] tabular-nums text-ink-secondary">
-                              {row.extraPortions} extra · {row.wastedPortions}{" "}
-                              wasted
+                              {row.extraPortions} Extra Servings ·{" "}
+                              {row.wastedPortions} Wasted
                             </span>
                           </div>
                           <div className="space-y-1">
@@ -1010,7 +1010,7 @@ export function AdminView() {
                     type="text"
                     value={surplusPortions}
                     onChange={(e) => setSurplusPortions(e.target.value)}
-                    placeholder="~20 plates"
+                    placeholder="~20 servings"
                     className="w-full rounded-xl border border-hairline bg-canvas px-3 py-2 font-mono text-sm text-ink-primary outline-none focus:border-forest"
                   />
                 </label>

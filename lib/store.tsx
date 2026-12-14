@@ -96,11 +96,32 @@ function normalizeHostelData(
     Array.isArray(data.stockItems) && data.stockItems.length > 0
       ? data.stockItems
       : buildStockItemsFromInventory(inventory);
+  const defaultHistory = buildInitialHeadcountHistory(capacity);
+  const rawHistory =
+    Array.isArray(data.headcountHistory) && data.headcountHistory.length > 0
+      ? data.headcountHistory
+      : defaultHistory;
+  const normalizedHistory = rawHistory.map((pt, idx) => ({
+    ...defaultHistory[idx],
+    ...pt,
+    surplusLeftServings:
+      pt.surplusLeftServings ?? defaultHistory[idx]?.surplusLeftServings ?? 45,
+    surplusSavedServings:
+      pt.surplusSavedServings ?? defaultHistory[idx]?.surplusSavedServings ?? 40,
+    wastedServings:
+      pt.wastedServings ?? defaultHistory[idx]?.wastedServings ?? 5,
+    avgRating: pt.avgRating ?? defaultHistory[idx]?.avgRating ?? 4.1,
+  }));
+
   return {
     menu: Array.isArray(data.menu) ? data.menu : clone(INITIAL_MENU_DATA),
     inventory: stockItems.filter((s) => s.quantity > 0).map((s) => s.name),
     buyList: Array.isArray(data.buyList) ? data.buyList : [],
-    stockItems,
+    stockItems: stockItems.map((s) => ({
+      ...s,
+      lastUpdated12h: s.lastUpdated12h ?? "10:40 AM",
+      updatedBy: s.updatedBy ?? "Mess Admin",
+    })),
     skips: data.skips ?? {},
     feedback: Array.isArray(data.feedback) ? data.feedback : [],
     liveReviews: Array.isArray(data.liveReviews) ? data.liveReviews : [],
@@ -112,12 +133,11 @@ function normalizeHostelData(
       Array.isArray(data.wasteByMeal) && data.wasteByMeal.length > 0
         ? data.wasteByMeal
         : clone(INITIAL_WASTE_BY_MEAL),
-    weeklyExtraSavedKg:
-      typeof data.weeklyExtraSavedKg === "number" ? data.weeklyExtraSavedKg : 42,
-    headcountHistory:
-      Array.isArray(data.headcountHistory) && data.headcountHistory.length > 0
-        ? data.headcountHistory
-        : buildInitialHeadcountHistory(capacity),
+    weeklyExtraSavedServings:
+      typeof data.weeklyExtraSavedServings === "number"
+        ? data.weeklyExtraSavedServings
+        : 320,
+    headcountHistory: normalizedHistory,
     changeHistory: Array.isArray(data.changeHistory)
       ? data.changeHistory
       : clone(INITIAL_CHANGE_HISTORY),
@@ -1326,8 +1346,17 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
           const target = data.stockItems.find((s) => s.id === itemId);
           if (!target) return data;
           const nextQty = Math.max(0, target.quantity + delta);
+          const actor = currentUser?.fullName ?? "Mess Admin";
+          const now12h = formatCurrentTime12h();
           const nextStock = data.stockItems.map((s) =>
-            s.id === itemId ? { ...s, quantity: nextQty } : s,
+            s.id === itemId
+              ? {
+                  ...s,
+                  quantity: nextQty,
+                  lastUpdated12h: now12h,
+                  updatedBy: actor,
+                }
+              : s,
           );
           const nextInventory = nextStock
             .filter((s) => s.quantity > 0)
@@ -1362,8 +1391,17 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         updateActiveHostelData(prev, (data) => {
           const target = data.stockItems.find((s) => s.id === itemId);
           if (!target) return data;
+          const actor = currentUser?.fullName ?? "Mess Admin";
+          const now12h = formatCurrentTime12h();
           const nextStock = data.stockItems.map((s) =>
-            s.id === itemId ? { ...s, quantity: s.maxCapacity } : s,
+            s.id === itemId
+              ? {
+                  ...s,
+                  quantity: s.maxCapacity,
+                  lastUpdated12h: now12h,
+                  updatedBy: actor,
+                }
+              : s,
           );
           showToast(
             `Restocked ${target.name} to ${target.maxCapacity} ${target.unit}.`,
@@ -1405,6 +1443,8 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
             showToast(`"${name}" is already tracked in Kitchen Stock.`);
             return data;
           }
+          const actor = currentUser?.fullName ?? "Mess Admin";
+          const now12h = formatCurrentTime12h();
           const nextStock = [
             {
               id: `stk-${Date.now()}`,
@@ -1413,6 +1453,8 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
               quantity: qty,
               unit: input.unit || "kg",
               maxCapacity: maxCap,
+              lastUpdated12h: now12h,
+              updatedBy: actor,
             },
             ...data.stockItems,
           ];

@@ -8,8 +8,13 @@ import {
   getCurrentMealId,
   getMealHeadcount,
   getMealLifetimeStats,
+  getTodayPulseStats,
   norm,
 } from "@/lib/logic";
+import {
+  buildExcelFileName,
+  buildMessRecordsWorkbook,
+} from "@/lib/excelExport";
 import { useMessStore } from "@/lib/store";
 import type { ChangeHistoryCategory } from "@/lib/types";
 
@@ -45,7 +50,12 @@ export function PastRecordsTab() {
     capacity,
   );
 
-  // Sync Today's live point cleanly into the 7-day history
+  const currentMeal = hostelData.menu.find((m) => m.id === currentMealId);
+  const currentTodayPulse = currentMeal
+    ? getTodayPulseStats(currentMeal.id, hostelData.liveReviews)
+    : { avg: null, count: 0 };
+
+  // Sync Today's live headcount & live rating cleanly into the 7-day history
   const points = hostelData.headcountHistory.map((pt) =>
     pt.day === todayName
       ? {
@@ -53,6 +63,10 @@ export function PastRecordsTab() {
           eating: currentHc.eating,
           skipped: currentHc.skipping,
           total: capacity,
+          avgRating:
+            currentTodayPulse.avg !== null
+              ? Number(currentTodayPulse.avg.toFixed(1))
+              : pt.avgRating,
         }
       : pt,
   );
@@ -90,35 +104,14 @@ export function PastRecordsTab() {
     );
   });
 
-  const handleDownloadCsv = () => {
-    const lines = [
-      ["Section", "Day/Time", "Actor/Category", "Metric/Details"].join(","),
-      ...points.map((p) =>
-        [
-          "Headcount",
-          p.day,
-          `Total ${p.total}`,
-          `Eating ${p.eating} / Skipped ${p.skipped}`,
-        ].join(","),
-      ),
-      ...hostelData.changeHistory.map((c) =>
-        [
-          "Change Log",
-          `"${c.time12h}"`,
-          `"${c.doneBy} (${c.category})"`,
-          `"${c.details.replace(/"/g, '""')}"`,
-        ].join(","),
-      ),
-    ];
-    const blob = new Blob(["\uFEFF" + lines.join("\n")], {
-      type: "text/csv;charset=utf-8;",
+  const handleDownloadExcel = async () => {
+    const XLSX = await import("xlsx");
+    const wb = buildMessRecordsWorkbook(XLSX, {
+      points,
+      stockItems: hostelData.stockItems,
     });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `${(activeHostel?.name ?? "messos").toLowerCase().replace(/[^a-z0-9]+/g, "-")}-records.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    const filename = buildExcelFileName(activeHostel?.name ?? "Hostel");
+    XLSX.writeFile(wb, filename);
   };
 
   // SVG chart coordinate math
@@ -170,7 +163,7 @@ export function PastRecordsTab() {
 
         <button
           type="button"
-          onClick={handleDownloadCsv}
+          onClick={handleDownloadExcel}
           className="inline-flex items-center gap-1.5 rounded-xl border border-hairline bg-surface px-3.5 py-1.5 text-xs font-medium text-ink-primary transition hover:border-forest cursor-pointer"
         >
           <Download className="h-3.5 w-3.5 text-ink-secondary" />
@@ -209,10 +202,10 @@ export function PastRecordsTab() {
             Extra Food Saved This Week
           </div>
           <div className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-terracotta">
-            {hostelData.weeklyExtraSavedKg} kg
+            {hostelData.weeklyExtraSavedServings} Servings
           </div>
           <div className="mt-0.5 text-xs text-ink-secondary">
-            Claimed via student alerts
+            Saved from going to waste
           </div>
         </div>
       </div>
