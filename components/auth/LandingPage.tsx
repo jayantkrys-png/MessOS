@@ -930,32 +930,39 @@ export function LandingPage() {
             if (e.target === e.currentTarget) setDemoModalOpen(false);
           }}
         >
-          <div className="max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-hairline bg-surface p-6">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
             <div className="mb-4 flex items-center justify-between gap-3 border-b border-hairline pb-3">
-              <div>
-                <div className="flex items-center gap-2">
-                  <KeyRound className="h-4 w-4 text-forest" />
-                  <h2 className="text-sm font-semibold text-ink-primary">
-                    Interactive Demo Cases
-                  </h2>
-                </div>
-                <p className="mt-0.5 text-xs text-ink-secondary">
-                  Launch a pre-seeded role scenario in your browser sandbox, or
-                  test invite-code sign-up.
-                </p>
+              <div className="flex items-center gap-2">
+                <KeyRound className="h-4 w-4 text-forest" />
+                <h2 className="text-base font-semibold tracking-tight text-ink-primary">
+                  Interactive Demo Cases
+                </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => setDemoModalOpen(false)}
-                aria-label="Close demo cases dialog"
-                className="rounded-lg border border-hairline p-1.5 text-ink-secondary transition hover:text-ink-primary cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetDemo();
+                    setDemoError(null);
+                  }}
+                  className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface-subtle px-2.5 py-1.5 text-[11px] font-medium text-ink-secondary transition hover:border-ink-secondary/40 hover:text-ink-primary cursor-pointer"
+                >
+                  <RotateCcw className="h-3 w-3" />
+                  Reset Demo Data
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDemoModalOpen(false)}
+                  aria-label="Close demo cases dialog"
+                  className="rounded-lg border border-hairline p-1.5 text-ink-secondary transition hover:text-ink-primary cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
             </div>
 
             {demoError && (
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-2 text-xs text-[#DC2626] dark:text-[#EF4444]">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DC2626]/30 bg-[#DC2626]/10 px-3 py-2 text-xs text-[#DC2626] dark:text-[#EF4444]">
                 <span>{demoError}</span>
                 <button
                   type="button"
@@ -970,126 +977,94 @@ export function LandingPage() {
               </div>
             )}
 
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                  Guided Role &amp; Multi-Hostel Scenarios
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => {
-                    resetDemo();
-                    setDemoError(null);
-                  }}
-                  className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface-subtle px-2.5 py-1 text-[11px] font-medium text-ink-secondary transition hover:text-ink-primary cursor-pointer"
+            <div className="grid grid-cols-1 gap-2">
+              {[
+                {
+                  id: "case-super-north",
+                  title: "Aarav Sharma (Secretary)",
+                  badge: "North Hall",
+                  actionType: "demo" as const,
+                  userId: "usr-super-a",
+                  meta: "aarav.sharma@messos.in · super123",
+                },
+                {
+                  id: "case-admin-north",
+                  title: "Ramesh Verma (Mess Admin)",
+                  badge: "North Hall · Veg + Non-Veg",
+                  actionType: "demo" as const,
+                  userId: "usr-adm-a1",
+                  meta: "ramesh.verma@messos.in · admin123",
+                },
+                {
+                  id: "case-student-north",
+                  title: "Priya Nair (Student)",
+                  badge: "North Hall",
+                  actionType: "demo" as const,
+                  userId: "usr-stu-a1",
+                  meta: "priya.nair@messos.in · student123",
+                },
+                {
+                  id: "case-student-south",
+                  title: "Rohan Mehta (Student)",
+                  badge: "South Hall · Veg-Only",
+                  actionType: "demo" as const,
+                  userId: "usr-stu-b1",
+                  meta: "rohan.mehta@messos.in · student123",
+                },
+                {
+                  id: "case-guest-north",
+                  title: "Guest Visitor (Guest)",
+                  badge: "North Hall · View-Only",
+                  actionType: "guest" as const,
+                  hostelId: "hostel-a",
+                  meta: "Read-only preview",
+                },
+              ].map((demoCase) => (
+                <div
+                  key={demoCase.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle px-3.5 py-2.5 transition hover:border-forest/40"
                 >
-                  <RotateCcw className="h-3 w-3" />
-                  Reset Demo Data
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2.5">
-                {[
-                  {
-                    id: "case-super-north",
-                    title: "Aarav Sharma (Secretary)",
-                    badge: "North Hall · 120 Students",
-                    description:
-                      "Full hostel operations, Staff & Invite Codes roster, Past Records headcount chart, and Excel export.",
-                    actionType: "demo" as const,
-                    userId: "usr-super-a",
-                    meta: "aarav.sharma@messos.in · super123",
-                  },
-                  {
-                    id: "case-admin-north",
-                    title: "Ramesh Verma (Mess Admin)",
-                    badge: "North Hall · Veg + Non-Veg",
-                    description:
-                      "Kitchen Today ops, 12-hour lock timings, 12-item stock tracker, feasible student demand, and surplus notices.",
-                    actionType: "demo" as const,
-                    userId: "usr-adm-a1",
-                    meta: "ramesh.verma@messos.in · admin123",
-                  },
-                  {
-                    id: "case-student-north",
-                    title: "Priya Nair (Student)",
-                    badge: "North Hall · Veg + Non-Veg",
-                    description:
-                      "Active extra-food banner, Eating/Skipping toggle, inline macros, Veg/Non-Veg filter, and 1-per-meal review.",
-                    actionType: "demo" as const,
-                    userId: "usr-stu-a1",
-                    meta: "priya.nair@messos.in · student123",
-                  },
-                  {
-                    id: "case-student-south",
-                    title: "Rohan Mehta (Student)",
-                    badge: "South Hall · Veg-Only Today",
-                    description:
-                      "Isolated 95-student hostel with Veg-only Lunch & Dinner (conditional Non-Veg toggle hidden automatically).",
-                    actionType: "demo" as const,
-                    userId: "usr-stu-b1",
-                    meta: "rohan.mehta@messos.in · student123",
-                  },
-                  {
-                    id: "case-guest-north",
-                    title: "Guest Visitor (Guest)",
-                    badge: "North Hall · View-Only",
-                    description:
-                      "Read-only schedule, macros, ratings, and Switch Hostel search across North Hall, South Hall, and East Wing.",
-                    actionType: "guest" as const,
-                    hostelId: "hostel-a",
-                    meta: "Read-only preview",
-                  },
-                ].map((demoCase) => (
-                  <div
-                    key={demoCase.id}
-                    className="flex flex-col justify-between gap-3 rounded-xl border border-hairline bg-surface-subtle p-3.5 sm:flex-row sm:items-center"
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold text-ink-primary">
-                          {demoCase.title}
-                        </span>
-                        <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 font-mono text-[10px] text-ink-secondary">
-                          {demoCase.badge}
-                        </span>
-                      </div>
-                      <p className="text-xs text-ink-secondary">
-                        {demoCase.description}
-                      </p>
-                      <div className="font-mono text-[11px] text-ink-secondary">
-                        {demoCase.meta}
-                      </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-xs font-semibold text-ink-primary">
+                        {demoCase.title}
+                      </span>
+                      <span className="rounded-full border border-hairline bg-surface px-2 py-0.5 font-mono text-[10px] text-ink-secondary">
+                        {demoCase.badge}
+                      </span>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setDemoError(null);
-                        if (demoCase.actionType === "guest") {
-                          setDemoModalOpen(false);
-                          enterGuestMode(demoCase.hostelId);
-                          return;
-                        }
-                        const res = launchDemoProfile(demoCase.userId);
-                        if (!res.ok) {
-                          setDemoError(
-                            `${res.error} Click Reset Demo Data to restore this profile.`,
-                          );
-                        } else {
-                          setDemoModalOpen(false);
-                        }
-                      }}
-                      className="inline-flex shrink-0 items-center justify-center gap-1 rounded-full bg-forest px-3.5 py-1.5 text-xs font-medium text-white transition hover:bg-forest-hover cursor-pointer"
-                    >
-                      Launch Case
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </button>
+                    <div className="truncate font-mono text-[11px] text-ink-secondary">
+                      {demoCase.meta}
+                    </div>
                   </div>
-                ))}
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDemoError(null);
+                      if (demoCase.actionType === "guest") {
+                        setDemoModalOpen(false);
+                        enterGuestMode(demoCase.hostelId);
+                        return;
+                      }
+                      const res = launchDemoProfile(demoCase.userId);
+                      if (!res.ok) {
+                        setDemoError(
+                          `${res.error} Click Reset Demo Data to restore this profile.`,
+                        );
+                      } else {
+                        setDemoModalOpen(false);
+                      }
+                    }}
+                    className="inline-flex shrink-0 items-center justify-center gap-1 rounded-full bg-forest px-3 py-1.5 text-xs font-medium text-white transition hover:bg-forest-hover cursor-pointer"
+                  >
+                    Launch
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
             </div>
 
-            <div className="mt-6 space-y-2 border-t border-hairline pt-4">
+            <div className="mt-5 space-y-2 border-t border-hairline pt-4">
               <h3 className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
                 Sample Invite Codes (Test Sign-Up Flow)
               </h3>
