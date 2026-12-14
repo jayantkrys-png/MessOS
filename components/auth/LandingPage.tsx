@@ -382,9 +382,8 @@ export function LandingPage() {
                   Live Feedback
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                  Students rate today&apos;s batch alongside a Worth Going
-                  verdict. Mid-meal execution alerts surface cold trays without
-                  distorting long-term menu rankings.
+                  Live meal ratings show if today&rsquo;s food is worth going
+                  for.
                 </p>
               </div>
 
@@ -396,9 +395,7 @@ export function LandingPage() {
                   Locked Headcount
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                  Residents default to Eating and tap once to skip before the
-                  prep cutoff. Kitchen teams lock exact plate counts with
-                  real-time Admin overrides.
+                  One-tap skips before cutoff give kitchens an exact headcount.
                 </p>
               </div>
 
@@ -410,9 +407,7 @@ export function LandingPage() {
                   Surplus Alerts
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-                  Post-meal leftover batches broadcast immediately to student
-                  feeds with approximate portions and pickup cutoffs—then close
-                  in one click when claimed.
+                  Leftover servings go live with a pickup window until claimed.
                 </p>
               </div>
             </div>
