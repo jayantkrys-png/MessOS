@@ -559,7 +559,7 @@ export function StudentView() {
                 {currentUser?.reviewsMuted ? (
                   <div className="rounded-xl border border-crimson/30 bg-crimson/10 p-3.5 text-xs text-crimson">
                     Reviews are currently muted on your account by your Hostel
-                    Super Admin.
+                    Secretary.
                   </div>
                 ) : (
                   <form onSubmit={handleRateSubmit} className="space-y-4">

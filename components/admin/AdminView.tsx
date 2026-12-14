@@ -22,6 +22,10 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { AnnouncementsTab } from "@/components/admin/AnnouncementsTab";
 import { MenuTimingsTab } from "@/components/admin/MenuTimingsTab";
 import { PastRecordsTab } from "@/components/admin/PastRecordsTab";
+import {
+  RemoveMemberModal,
+  type RemoveMemberTarget,
+} from "@/components/admin/RemoveMemberModal";
 import { StaffCodesTab } from "@/components/admin/StaffCodesTab";
 import { StockRequestsTab } from "@/components/admin/StockRequestsTab";
 import { Time12hInput } from "@/components/admin/Time12hInput";
@@ -88,6 +92,9 @@ export function AdminView() {
   const [surplusUntil, setSurplusUntil] = useState("2:45 PM");
   const [surplusMessage, setSurplusMessage] = useState("");
   const [surplusTimeErr, setSurplusTimeErr] = useState<string | null>(null);
+  const [removeTarget, setRemoveTarget] = useState<RemoveMemberTarget | null>(
+    null,
+  );
 
   const isSuperAdmin = effectiveRole === "hostel_super_admin";
 
@@ -219,7 +226,7 @@ export function AdminView() {
 
   const headerTitle = (() => {
     if (activeTab === "today") {
-      return isSuperAdmin ? "Super Admin Overview" : "Mess Dashboard";
+      return isSuperAdmin ? "Secretary Overview" : "Mess Dashboard";
     }
     if (activeTab === "menu_timings") return "Menu & Timings";
     if (activeTab === "stock_requests") return "Stock & Requests";
@@ -338,7 +345,7 @@ export function AdminView() {
 
         <nav aria-label="Admin Navigation" className="space-y-5">
           {renderNavGroup("KITCHEN", kitchenNavItems)}
-          {isSuperAdmin && renderNavGroup("SUPER ADMIN", superAdminNavItems)}
+          {isSuperAdmin && renderNavGroup("SECRETARY", superAdminNavItems)}
         </nav>
       </div>
 
@@ -949,7 +956,13 @@ export function AdminView() {
 
                           <button
                             type="button"
-                            onClick={() => removeUserAccount(staff.id)}
+                            onClick={() =>
+                              setRemoveTarget({
+                                id: staff.id,
+                                fullName: staff.fullName,
+                                kind: "staff",
+                              })
+                            }
                             className="shrink-0 rounded-lg border border-hairline bg-surface px-2 py-1 text-[11px] font-medium text-crimson transition hover:border-crimson cursor-pointer"
                           >
                             Remove
@@ -1113,6 +1126,13 @@ export function AdminView() {
           </div>
         </div>
       )}
+
+      <RemoveMemberModal
+        target={removeTarget}
+        hostelName={activeHostel?.name ?? "this hostel"}
+        onCancel={() => setRemoveTarget(null)}
+        onConfirm={removeUserAccount}
+      />
     </div>
   );
 }

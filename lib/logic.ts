@@ -418,7 +418,7 @@ export function getRoleLabel(role: UserRole): string {
     case "platform_owner":
       return "Platform Owner";
     case "hostel_super_admin":
-      return "Hostel Super Admin";
+      return "Hostel Secretary";
     case "mess_admin":
       return "Mess Admin";
     case "student":
@@ -433,7 +433,7 @@ export function getCompactRoleLabel(role: UserRole): string {
     case "platform_owner":
       return "Platform Owner";
     case "hostel_super_admin":
-      return "Super Admin";
+      return "Secretary";
     case "mess_admin":
       return "Mess Admin";
     case "student":

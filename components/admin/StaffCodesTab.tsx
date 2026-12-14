@@ -2,6 +2,10 @@
 
 import { useState } from "react";
 import { Check, Copy, RefreshCw, Search, Trash2, Volume2, VolumeX } from "lucide-react";
+import {
+  RemoveMemberModal,
+  type RemoveMemberTarget,
+} from "@/components/admin/RemoveMemberModal";
 import { EmptyState } from "@/components/ui/Badges";
 import { norm } from "@/lib/logic";
 import { useMessStore } from "@/lib/store";
@@ -20,6 +24,9 @@ export function StaffCodesTab() {
 
   const [copiedCode, setCopiedCode] = useState<string | null>(null);
   const [studentQuery, setStudentQuery] = useState("");
+  const [removeTarget, setRemoveTarget] = useState<RemoveMemberTarget | null>(
+    null,
+  );
 
   if (!activeHostel) return null;
 
@@ -146,7 +153,13 @@ export function StaffCodesTab() {
                       <td className="py-3 text-right">
                         <button
                           type="button"
-                          onClick={() => removeUserAccount(staff.id)}
+                          onClick={() =>
+                            setRemoveTarget({
+                              id: staff.id,
+                              fullName: staff.fullName,
+                              kind: "staff",
+                            })
+                          }
                           className="rounded-lg border border-hairline bg-surface-subtle px-2.5 py-1 text-[11px] font-medium text-crimson transition hover:border-crimson cursor-pointer"
                         >
                           Remove
@@ -336,7 +349,13 @@ export function StaffCodesTab() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => removeUserAccount(stu.id)}
+                          onClick={() =>
+                            setRemoveTarget({
+                              id: stu.id,
+                              fullName: stu.fullName,
+                              kind: "student",
+                            })
+                          }
                           className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-surface-subtle px-2.5 py-1 text-[11px] font-medium text-crimson transition hover:border-crimson cursor-pointer"
                         >
                           <Trash2 className="h-3 w-3" />
@@ -351,6 +370,13 @@ export function StaffCodesTab() {
           </div>
         )}
       </section>
+
+      <RemoveMemberModal
+        target={removeTarget}
+        hostelName={activeHostel.name}
+        onCancel={() => setRemoveTarget(null)}
+        onConfirm={removeUserAccount}
+      />
     </div>
   );
 }

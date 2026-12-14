@@ -48,7 +48,7 @@ export default function HomePage() {
             </h2>
             <p className="mt-1 text-sm text-ink-secondary">
               Your account ({currentUser?.email}) has been suspended. Please
-              contact your Hostel Super Admin or Platform Owner.
+              contact your Hostel Secretary or Platform Owner.
             </p>
             <button
               type="button"

@@ -428,7 +428,7 @@ export function LandingPage() {
               </h2>
               <p className="mt-1 text-xs text-ink-secondary">
                 {state.hostels.length} active dining halls configured with
-                invite-code onboarding and Super Admin roster auditing.
+                invite-code onboarding and Secretary roster auditing.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -804,7 +804,7 @@ export function LandingPage() {
                     Create a Hostel Workspace
                   </h2>
                   <p className="text-[11px] text-ink-secondary">
-                    Provisions an isolated hostel &amp; Hostel Super Admin
+                    Provisions an isolated hostel &amp; Hostel Secretary
                     account.
                   </p>
                 </div>
@@ -992,7 +992,7 @@ export function LandingPage() {
                 {[
                   {
                     id: "case-super-north",
-                    title: "Aarav Sharma (Super Admin)",
+                    title: "Aarav Sharma (Secretary)",
                     badge: "North Hall · 120 Students",
                     description:
                       "Full hostel operations, Staff & Invite Codes roster, Past Records headcount chart, and Excel export.",

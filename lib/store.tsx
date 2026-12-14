@@ -747,7 +747,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         return {
           ok: false,
           error:
-            "New sign-ups are currently paused by this hostel's Super Admin.",
+            "New sign-ups are currently paused by this hostel's Secretary.",
         };
       }
 
@@ -1726,7 +1726,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
           ...data,
           changeHistory: prependChangeLog(
             data,
-            currentUser?.fullName ?? "Hostel Super Admin",
+            currentUser?.fullName ?? "Hostel Secretary",
             "Access",
             `${nextMuted ? "Muted" : "Unmuted"} reviews for ${target.fullName}`,
           ),
@@ -1754,7 +1754,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
           ...data,
           changeHistory: prependChangeLog(
             data,
-            currentUser?.fullName ?? "Hostel Super Admin",
+            currentUser?.fullName ?? "Hostel Secretary",
             "Access",
             `Removed ${target.fullName} (${target.role === "mess_admin" ? "Mess Staff" : "Student"})`,
           ),
@@ -1785,7 +1785,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
           ...data,
           changeHistory: prependChangeLog(
             data,
-            currentUser?.fullName ?? "Hostel Super Admin",
+            currentUser?.fullName ?? "Hostel Secretary",
             "Access",
             nextAllowed ? "Enabled new hostel sign-ups" : "Paused new hostel sign-ups",
           ),

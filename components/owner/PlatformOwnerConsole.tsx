@@ -68,11 +68,11 @@ export function PlatformOwnerConsole() {
               Platform Owner Console
             </span>
             <h2 className="mt-2 text-lg font-semibold tracking-tight text-ink-primary sm:text-xl">
-              Multi-Hostel Operations &amp; Super Admin Governance
+              Multi-Hostel Operations &amp; Secretary Governance
             </h2>
             <p className="mt-1 text-xs text-ink-secondary">
-              Create new hostels with single-use Hostel Super Admin setup codes,
-              audit Super Admins, and inspect any hostel&apos;s Student or Admin
+              Create new hostels with single-use Hostel Secretary setup codes,
+              audit Secretaries, and inspect any hostel&apos;s Student or Admin
               view in one click.
             </p>
           </div>
@@ -90,7 +90,7 @@ export function PlatformOwnerConsole() {
                 {superAdmins.length}
               </div>
               <div className="text-[10px] font-medium uppercase tracking-wider text-ink-secondary">
-                Super Admins
+                Secretaries
               </div>
             </div>
           </div>
@@ -260,7 +260,7 @@ export function PlatformOwnerConsole() {
                       </strong>
                     </span>
                     <span className="rounded-lg border border-hairline bg-surface px-2.5 py-1 font-sans text-ink-secondary">
-                      Super Admin:{" "}
+                      Secretary:{" "}
                       <strong className="text-ink-primary">
                         {superAdmin?.fullName ?? "Pending Setup"}
                       </strong>
@@ -313,20 +313,20 @@ export function PlatformOwnerConsole() {
         </div>
       </section>
 
-      {/* 3. Hostel Super Admins Roster */}
+      {/* 3. Hostel Secretaries Roster */}
       <section className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6">
         <div className="mb-4 border-b border-hairline pb-3.5">
           <h3 className="text-base font-semibold text-ink-primary">
-            Hostel Super Admins Roster
+            Hostel Secretaries Roster
           </h3>
           <p className="mt-0.5 text-xs text-ink-secondary">
-            Every Hostel Super Admin across the platform with 1-click Revoke /
+            Every Hostel Secretary across the platform with 1-click Revoke /
             Suspend control.
           </p>
         </div>
 
         {superAdmins.length === 0 ? (
-          <EmptyState message="No Hostel Super Admins registered yet." />
+          <EmptyState message="No Hostel Secretaries registered yet." />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[680px] text-left text-xs">
