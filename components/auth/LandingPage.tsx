@@ -991,16 +991,6 @@ export function LandingPage() {
               <div className="grid grid-cols-1 gap-2.5">
                 {[
                   {
-                    id: "case-owner",
-                    title: "Jayant K. (Platform Owner)",
-                    badge: "All Hostels",
-                    description:
-                      "Platform Owner Console across North Hall, South Hall, and East Wing with 1-click hostel inspection.",
-                    actionType: "demo" as const,
-                    userId: "usr-owner",
-                    meta: "jayant.krys@gmail.com",
-                  },
-                  {
                     id: "case-super-north",
                     title: "Aarav Sharma (Super Admin)",
                     badge: "North Hall · 120 Students",

@@ -197,8 +197,13 @@ function loadClientSnapshot(): MessState {
         parsed.hostelDataById
       ) {
         const sanitizedUsers = parsed.users.filter(
-          (u) => u.id !== "usr-owner-jayant",
+          (u) => u.id !== "usr-owner-jayant" && u.id !== "usr-owner",
         );
+        const sanitizedSession =
+          parsed.session?.mode === "authenticated" &&
+          parsed.session.userId === "usr-owner"
+            ? null
+            : parsed.session;
         const normalizedHostelDataById: Record<string, HostelData> = {};
         for (const [hid, rawData] of Object.entries(parsed.hostelDataById)) {
           const cap =
@@ -207,6 +212,7 @@ function loadClientSnapshot(): MessState {
         }
         const migrated: MessState = {
           ...parsed,
+          session: sanitizedSession,
           users: sanitizedUsers,
           hostelDataById: normalizedHostelDataById,
           adminTab: migrateAdminTab(parsed.adminTab as string),
@@ -655,7 +661,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
       const user =
         current.users.find((u) => u.id === userId) ??
         INITIAL_USERS.find((u) => u.id === userId);
-      if (!user) {
+      if (!user || user.role === "platform_owner") {
         return { ok: false, error: "Demo profile not found." };
       }
       if (user.status === "suspended") {

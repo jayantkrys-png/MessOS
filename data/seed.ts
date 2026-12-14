@@ -74,20 +74,6 @@ export const INITIAL_HOSTELS: Hostel[] = [
 ];
 
 export const INITIAL_USERS: UserAccount[] = [
-  // Platform Owner (password strictly verified server-side via /api/auth/owner-login)
-  {
-    id: "usr-owner",
-    fullName: "Jayant K.",
-    email: "jayant.krys@gmail.com",
-    password: "",
-    role: "platform_owner",
-    hostelId: null,
-    status: "active",
-    lastActiveAt: "12:30 PM",
-    joinedViaCode: "SYSTEM-ROOT",
-    joinedAt: "2026-08-01, 09:00 AM",
-  },
-
   // Hostel A: North Hall
   {
     id: "usr-super-a",
